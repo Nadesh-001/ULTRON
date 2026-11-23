@@ -41,21 +41,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ultron.ai.core.voice.PanelView
 import com.ultron.ai.ui.overlay.ArcReactorView
-import com.ultron.ai.ui.theme.ArcAmber
-import com.ultron.ai.ui.theme.ArcCyan
-import com.ultron.ai.ui.theme.ErrorColor
-import com.ultron.ai.ui.theme.OnBackground
+import com.ultron.ai.ui.theme.*
 
 /**
  * Design tokens shared by every ULTRON voice surface: the floating panel,
  * the in-app layer and the lock-screen panel. Spacing on a 4/8 dp grid.
  */
 object VoiceTokens {
-    val Surface = Color(0xF00B0C0F)
-    val Edge = Color(0x44FF3030)
-    val Muted = Color(0xFF929292)
+    val Surface = SurfaceLow.copy(alpha = 0.94f)
+    val Edge = UltronRed.copy(alpha = 0.30f)
+    val Muted = OnSurfaceMuted
     /** Behind the lock-screen panel: enough for contrast, the wallpaper still shows. */
-    val Scrim = Color(0x99050505)
+    val Scrim = SurfaceDim.copy(alpha = 0.60f)
     val CompactRadius = 28.dp
     val ExpandedRadius = 24.dp
     val Reactor = 52.dp
@@ -100,7 +97,7 @@ fun VoicePanelCard(
     val maxBody = (LocalConfiguration.current.screenHeightDp * BODY_SHARE).dp
     Surface(
         modifier = modifier.widthIn(max = VoiceTokens.MaxWidth).fillMaxWidth(),
-        shape = RoundedCornerShape(if (expanded) VoiceTokens.ExpandedRadius else VoiceTokens.CompactRadius),
+        shape = RoundedCornerShape(16.dp),
         color = VoiceTokens.Surface,
         border = BorderStroke(1.dp, VoiceTokens.Edge)
     ) {
@@ -173,7 +170,7 @@ private fun ActionButton(action: PanelAction) {
         Button(
             onClick = action.onClick,
             modifier = size,
-            colors = ButtonDefaults.buttonColors(containerColor = ArcCyan, contentColor = Color(0xFF02161B))
+            colors = ButtonDefaults.buttonColors(containerColor = ArcCyan, contentColor = OnPrimary)
         ) { Text(action.label) }
     } else {
         OutlinedButton(
@@ -186,6 +183,7 @@ private fun ActionButton(action: PanelAction) {
 
 @Composable
 private fun Reactor(mood: PanelView.Mood, level: () -> Float) {
+    val reduceMotion = LocalReduceMotion.current
     AndroidView(
         factory = { ArcReactorView(it) },
         modifier = Modifier.size(VoiceTokens.Reactor),
@@ -198,7 +196,11 @@ private fun Reactor(mood: PanelView.Mood, level: () -> Float) {
                     PanelView.Mood.IDLE -> ArcReactorView.Mood.IDLE
                 }
             )
-            view.level(level())
+            if (reduceMotion) {
+                view.level(0f)
+            } else {
+                view.level(level())
+            }
         },
         onRelease = { it.stop() }
     )

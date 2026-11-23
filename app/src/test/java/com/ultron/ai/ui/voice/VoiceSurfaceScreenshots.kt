@@ -27,6 +27,7 @@ import com.ultron.ai.core.voice.VoicePanel
 import com.ultron.ai.core.voice.VoicePhase
 import com.ultron.ai.core.voice.VoicePresentation
 import com.ultron.ai.ui.theme.ULTRONTheme
+import com.ultron.ai.ui.theme.*
 import java.io.File
 import org.junit.Assume
 import org.junit.Before
@@ -111,7 +112,7 @@ class VoiceSurfaceScreenshots {
     @Composable
     private fun Launcher(panel: @Composable () -> Unit) {
         Box(
-            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF27405A), Color(0xFF131A24))))
+            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SurfaceContainerHigh, SurfaceDim)))
         ) {
             Text("12:41", color = Color.White, fontSize = 56.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 80.dp))
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 28.dp)) {
@@ -123,10 +124,10 @@ class VoiceSurfaceScreenshots {
     /** A stand-in lock screen: the system clock keeps first place, the panel sits low. */
     @Composable
     private fun Lock(panel: @Composable () -> Unit) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1B2433), Color(0xFF080B10))))) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SurfaceContainer, SurfaceLow)))) {
             Column(Modifier.align(Alignment.TopCenter).padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("12:41", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Light)
-                Text("вторник, 14 октября", color = Color(0xCCFFFFFF))
+                Text("вторник, 14 октября", color = OnSurface.copy(alpha = 0.8f))
             }
             Box(Modifier.fillMaxSize().background(VoiceTokens.Scrim))
             Box(Modifier.align(Alignment.BottomCenter).padding(16.dp)) { panel() }

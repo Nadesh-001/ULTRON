@@ -110,7 +110,6 @@ fun ControlCenterHostScreen(
                             ControlCenterTab.HEALTH -> "HEALTH & PROVIDERS"
                         },
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         letterSpacing = 1.2.sp
@@ -118,7 +117,6 @@ fun ControlCenterHostScreen(
                     Text(
                         text = if (telemetry.isGroqConnected) "● GROQ CONNECTED" else "● DISCONNECTED",
                         color = if (telemetry.isGroqConnected) SuccessGreen else UltronRed,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
                         letterSpacing = 0.6.sp
                     )
@@ -151,7 +149,7 @@ fun ControlCenterHostScreen(
                 if (currentTab == ControlCenterTab.HEALTH) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(UltronRed)
                             .clickable { viewModel.testConnection() }
                             .padding(horizontal = 8.dp, vertical = 5.dp)
@@ -159,7 +157,6 @@ fun ControlCenterHostScreen(
                         Text(
                             text = if (telemetry.isChecking) "TESTING..." else "TEST",
                             color = OnPrimary,
-                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp
                         )
@@ -248,7 +245,7 @@ private fun NavTabItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
@@ -261,7 +258,6 @@ private fun NavTabItem(
         Text(
             text = label,
             color = if (isSelected) UltronRed else OnSurfaceMuted,
-            fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
         )

@@ -34,22 +34,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.ultron.ai.core.*
+import com.ultron.ai.ui.theme.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-// ULTRON Obsidian & Red Palette
-private val UltronObsidian = Color(0xFF050505)
-private val UltronSurface = Color(0xFF101216)
-private val UltronSurfaceHigh = Color(0xFF181B22)
-private val UltronOutline = Color(0xFF2A2F3A)
-private val UltronRed = Color(0xFFFF3030)
-private val UltronCrimson = Color(0xFFA50000)
-private val UltronMuted = Color(0xFF929292)
-private val UltronSuccess = Color(0xFF22C55E)
-private val UltronWarning = Color(0xFFF59E0B)
 
 class SecurityDashboardViewModel(
     private val permissionManager: PermissionManager,
@@ -116,7 +106,7 @@ fun SecurityDashboard(
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        containerColor = UltronObsidian,
+        containerColor = SurfaceLow,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -126,7 +116,7 @@ fun SecurityDashboard(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(if (isStopped) UltronRed else UltronSuccess)
+                                .background(if (isStopped) UltronRed else SuccessGreen)
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
@@ -134,7 +124,6 @@ fun SecurityDashboard(
                             color = Color.White,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace,
                             letterSpacing = 1.sp
                         )
                     }
@@ -149,7 +138,7 @@ fun SecurityDashboard(
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = UltronRed)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = UltronSurface)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceContainer)
             )
         }
     ) { padding ->
@@ -166,7 +155,7 @@ fun SecurityDashboard(
             if (isStopped) {
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = UltronCrimson.copy(alpha = 0.25f)),
+                        colors = CardDefaults.cardColors(containerColor = CrimsonRed.copy(alpha = 0.25f)),
                         border = androidx.compose.foundation.BorderStroke(1.5.dp, UltronRed),
                         shape = RoundedCornerShape(8.dp)
                     ) {
@@ -174,7 +163,7 @@ fun SecurityDashboard(
                             Icon(Icons.Default.Warning, contentDescription = null, tint = UltronRed)
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text("EMERGENCY KILL SWITCH ENGAGED", color = UltronRed, fontWeight = FontWeight.Bold, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
+                                Text("EMERGENCY KILL SWITCH ENGAGED", color = UltronRed, fontWeight = FontWeight.Bold, fontSize = 13.sp, )
                                 Text("All automation, voice listeners and AI sessions halted.", color = Color.White, fontSize = 11.sp)
                             }
                         }
@@ -185,16 +174,16 @@ fun SecurityDashboard(
             // Section 1: Security Warnings
             if (warnings.isNotEmpty()) {
                 item {
-                    Text("ACTIVE WARNINGS", color = UltronWarning, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp)
+                    Text("ACTIVE WARNINGS", color = FridayAmber, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 }
                 items(warnings) { warning ->
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = UltronSurface),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, UltronWarning.copy(alpha = 0.6f)),
-                        shape = RoundedCornerShape(6.dp)
+                        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, FridayAmber.copy(alpha = 0.6f)),
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Warning, contentDescription = null, tint = UltronWarning, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Warning, contentDescription = null, tint = FridayAmber, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(warning, color = Color.White, fontSize = 12.sp)
                         }
@@ -204,7 +193,7 @@ fun SecurityDashboard(
 
             // Section 2: Sensor Activity Monitor
             item {
-                Text("REAL-TIME SENSOR MONITORS", color = UltronMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp)
+                Text("REAL-TIME SENSOR MONITORS", color = OnSurfaceMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SensorCard(
@@ -226,21 +215,21 @@ fun SecurityDashboard(
 
             // Section 3: Active System Services
             item {
-                Text("SYSTEM PRIVILEGES & SERVICES", color = UltronMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp)
+                Text("SYSTEM PRIVILEGES & SERVICES", color = OnSurfaceMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(8.dp))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(UltronSurface)
-                        .border(1.dp, UltronOutline, RoundedCornerShape(8.dp))
+                        .background(SurfaceContainer)
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     ServiceRow("Accessibility Engine", isAccessibility) {
                         context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     }
-                    HorizontalDivider(color = UltronOutline)
+                    HorizontalDivider(color = OutlineDim)
                     ServiceRow("Notification Listener", isNotification) {
                         context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     }
@@ -249,7 +238,7 @@ fun SecurityDashboard(
 
             // Section 4: Emergency Controls
             item {
-                Text("EMERGENCY CONTROLS", color = UltronRed, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp)
+                Text("EMERGENCY CONTROLS", color = UltronRed, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -258,12 +247,12 @@ fun SecurityDashboard(
                             scope.launch { snackbarHostState.showSnackbar("EMERGENCY STOP EXECUTED: All AI stopped") }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = UltronRed),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Default.Stop, contentDescription = null, tint = Color.Black)
                         Spacer(Modifier.width(8.dp))
-                        Text("FULL EMERGENCY STOP", color = Color.Black, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                        Text("FULL EMERGENCY STOP", color = Color.Black, fontWeight = FontWeight.Bold, )
                     }
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -272,11 +261,11 @@ fun SecurityDashboard(
                                 viewModel.disableVoiceProcessing()
                                 scope.launch { snackbarHostState.showSnackbar("Voice processing disabled") }
                             },
-                            border = androidx.compose.foundation.BorderStroke(1.dp, UltronCrimson),
-                            shape = RoundedCornerShape(6.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, CrimsonRed),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("MUTE VOICE", color = Color.White, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            Text("MUTE VOICE", color = Color.White, fontSize = 11.sp, )
                         }
 
                         OutlinedButton(
@@ -284,11 +273,11 @@ fun SecurityDashboard(
                                 viewModel.stopBackgroundAiTasks()
                                 scope.launch { snackbarHostState.showSnackbar("Background AI cancelled") }
                             },
-                            border = androidx.compose.foundation.BorderStroke(1.dp, UltronCrimson),
-                            shape = RoundedCornerShape(6.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, CrimsonRed),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("KILL AI TASKS", color = Color.White, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            Text("KILL AI TASKS", color = Color.White, fontSize = 11.sp, )
                         }
                     }
 
@@ -298,11 +287,11 @@ fun SecurityDashboard(
                                 viewModel.disconnectAiSessions()
                                 scope.launch { snackbarHostState.showSnackbar("AI sessions disconnected") }
                             },
-                            border = androidx.compose.foundation.BorderStroke(1.dp, UltronOutline),
-                            shape = RoundedCornerShape(6.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, OutlineDim),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("DISCONNECT", color = UltronMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            Text("DISCONNECT", color = OnSurfaceMuted, fontSize = 11.sp, )
                         }
 
                         OutlinedButton(
@@ -310,11 +299,11 @@ fun SecurityDashboard(
                                 viewModel.resetAutomationState()
                                 scope.launch { snackbarHostState.showSnackbar("Automation state reset to normal") }
                             },
-                            border = androidx.compose.foundation.BorderStroke(1.dp, UltronSuccess),
-                            shape = RoundedCornerShape(6.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, SuccessGreen),
+                            shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("RESET STATE", color = UltronSuccess, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                            Text("RESET STATE", color = SuccessGreen, fontSize = 11.sp, )
                         }
                     }
                 }
@@ -327,8 +316,8 @@ fun SecurityDashboard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("PERMISSION REGISTRY (${permissions.size})", color = UltronMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp)
-                    Text("Tap to fix in Settings", color = UltronRed, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                    Text("PERMISSION REGISTRY (${permissions.size})", color = OnSurfaceMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text("Tap to fix in Settings", color = UltronRed, fontSize = 10.sp, )
                 }
             }
 
@@ -349,20 +338,19 @@ fun SecurityDashboard(
             // Section 6: Recent Automation Actions
             if (recentActions.isNotEmpty()) {
                 item {
-                    Text("RECENT AUTOMATION AUDIT", color = UltronMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp)
+                    Text("RECENT AUTOMATION AUDIT", color = OnSurfaceMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 }
                 items(recentActions.take(15)) { action ->
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(UltronSurfaceHigh, RoundedCornerShape(4.dp))
+                            .background(SurfaceContainerHigh, RoundedCornerShape(8.dp))
                             .padding(8.dp)
                     ) {
                         Text(
                             action,
-                            color = Color(0xFFD0D7DE),
+                            color = OnSurface,
                             fontSize = 11.sp,
-                            fontFamily = FontFamily.Monospace
                         )
                     }
                 }
@@ -391,8 +379,8 @@ private fun SensorCard(
 
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = UltronSurface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (isActive) activeColor else UltronOutline),
+        colors = CardDefaults.cardColors(containerColor = SurfaceContainer),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (isActive) activeColor else OutlineDim),
         shape = RoundedCornerShape(8.dp)
     ) {
         Row(
@@ -402,12 +390,12 @@ private fun SensorCard(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (isActive) activeColor else UltronMuted,
+                tint = if (isActive) activeColor else OnSurfaceMuted,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(Modifier.width(10.dp))
             Column {
-                Text(title, color = UltronMuted, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                Text(title, color = OnSurfaceMuted, fontSize = 10.sp, )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
@@ -423,7 +411,6 @@ private fun SensorCard(
                         color = if (isActive) activeColor else Color.Gray,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
                     )
                 }
             }
@@ -442,21 +429,20 @@ private fun ServiceRow(title: String, isEnabled: Boolean, onConfigure: () -> Uni
     ) {
         Column {
             Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            Text(if (isEnabled) "Active & Authorized" else "Disabled / Unbound", color = if (isEnabled) UltronSuccess else UltronMuted, fontSize = 11.sp)
+            Text(if (isEnabled) "Active & Authorized" else "Disabled / Unbound", color = if (isEnabled) SuccessGreen else OnSurfaceMuted, fontSize = 11.sp)
         }
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
-                .background(if (isEnabled) UltronSuccess.copy(alpha = 0.15f) else UltronCrimson.copy(alpha = 0.15f))
-                .border(1.dp, if (isEnabled) UltronSuccess else UltronCrimson, RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (isEnabled) SuccessGreen.copy(alpha = 0.15f) else CrimsonRed.copy(alpha = 0.15f))
+                .border(1.dp, if (isEnabled) SuccessGreen else CrimsonRed, RoundedCornerShape(8.dp))
                 .padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Text(
                 if (isEnabled) "RUNNING" else "OFFLINE",
-                color = if (isEnabled) UltronSuccess else UltronRed,
+                color = if (isEnabled) SuccessGreen else UltronRed,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace
             )
         }
     }
@@ -465,18 +451,18 @@ private fun ServiceRow(title: String, isEnabled: Boolean, onConfigure: () -> Uni
 @Composable
 private fun PermissionItem(status: PermissionStatus, onClick: () -> Unit) {
     val (pillBg, pillBorder, pillColor, pillText) = when (status.state) {
-        PermissionState.GRANTED -> Quad(UltronSuccess.copy(alpha = 0.15f), UltronSuccess, UltronSuccess, "GRANTED")
-        PermissionState.DENIED -> Quad(UltronCrimson.copy(alpha = 0.2f), UltronRed, UltronRed, "DENIED")
-        PermissionState.PERMANENTLY_DENIED -> Quad(UltronWarning.copy(alpha = 0.2f), UltronWarning, UltronWarning, "BLOCKED")
+        PermissionState.GRANTED -> Quad(SuccessGreen.copy(alpha = 0.15f), SuccessGreen, SuccessGreen, "GRANTED")
+        PermissionState.DENIED -> Quad(CrimsonRed.copy(alpha = 0.2f), UltronRed, UltronRed, "DENIED")
+        PermissionState.PERMANENTLY_DENIED -> Quad(FridayAmber.copy(alpha = 0.2f), FridayAmber, FridayAmber, "BLOCKED")
         PermissionState.NOT_APPLICABLE -> Quad(Color.DarkGray.copy(alpha = 0.2f), Color.Gray, Color.Gray, "N/A")
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(6.dp))
-            .background(UltronSurface)
-            .border(1.dp, UltronOutline, RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(8.dp))
+            .background(SurfaceContainer)
+            .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -486,19 +472,18 @@ private fun PermissionItem(status: PermissionStatus, onClick: () -> Unit) {
             Text(status.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Text(
                 status.androidName.substringAfterLast("."),
-                color = UltronMuted,
+                color = OnSurfaceMuted,
                 fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace
             )
         }
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(pillBg)
-                .border(1.dp, pillBorder, RoundedCornerShape(4.dp))
+                .border(1.dp, pillBorder, RoundedCornerShape(8.dp))
                 .padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
-            Text(pillText, color = pillColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+            Text(pillText, color = pillColor, fontSize = 10.sp, fontWeight = FontWeight.Bold, )
         }
     }
 }

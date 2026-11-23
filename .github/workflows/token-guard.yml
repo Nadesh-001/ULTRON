@@ -1,0 +1,23 @@
+name: Token Discipline
+on: [push, pull_request]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kotlin hardcoded colors
+        run: |
+          BAD=$(grep -rn "Color(0x" --include=*.kt ULTRON-mobile-main/app/src app/src 2>/dev/null | grep -v "ui/theme/Color.kt" || true)
+          [ -n "$BAD" ] && echo "$BAD" && exit 1 || echo "ok"
+      - name: Kotlin inline fontFamily
+        run: |
+          BAD=$(grep -rn "fontFamily =" --include=*.kt ULTRON-mobile-main/app/src app/src 2>/dev/null | grep -v "ui/theme/Type.kt" || true)
+          [ -n "$BAD" ] && echo "$BAD" && exit 1 || echo "ok"
+      - name: Duplicate Color.kt vals
+        run: |
+          DUP=$(awk '/^val /{print $2}' $(find . -path "*/ui/theme/Color.kt") | sort | uniq -d)
+          [ -n "$DUP" ] && echo "$DUP" && exit 1 || echo "ok"
+      - name: Off-token radius
+        run: |
+          BAD=$(grep -rn "RoundedCornerShape(" --include=*.kt ULTRON-mobile-main/app/src app/src 2>/dev/null | grep -vE "RoundedCornerShape\((2|8|12|16|999)\.dp\)" || true)
+          [ -n "$BAD" ] && echo "$BAD" && exit 1 || echo "ok"

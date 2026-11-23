@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,12 +52,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ultron.ai.ui.theme.BackgroundDark
 import com.ultron.ai.ui.theme.CrimsonRed
+import com.ultron.ai.ui.theme.LocalReduceMotion
 import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnPrimary
 import com.ultron.ai.ui.theme.OnSurfaceMuted
@@ -116,6 +115,7 @@ fun UltronVoiceAssistantScreen(
 ) {
     var currentState by remember { mutableStateOf(VoiceState.LISTENING) }
     var userTranscript by remember { mutableStateOf("\"Hello Ultron\"") }
+    val reduceMotion = LocalReduceMotion.current
 
     Column(
         modifier = modifier
@@ -148,10 +148,7 @@ fun UltronVoiceAssistantScreen(
                 Text(
                     text = "ULTRON // OS 4.2",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 1.2.sp
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
             Row(
@@ -161,9 +158,7 @@ fun UltronVoiceAssistantScreen(
                 Text(
                     text = "SYNC 99.8%",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    letterSpacing = 0.6.sp
+                    style = MaterialTheme.typography.labelMedium
                 )
                 IconButton(
                     onClick = onOpenSettings,
@@ -199,9 +194,9 @@ fun UltronVoiceAssistantScreen(
             ) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -215,9 +210,7 @@ fun UltronVoiceAssistantScreen(
                     Text(
                         text = currentState.badge,
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        letterSpacing = 0.8.sp
+                        style = MaterialTheme.typography.labelSmall
                     )
                 }
 
@@ -233,7 +226,7 @@ fun UltronVoiceAssistantScreen(
                         val isSelected = currentState == state
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(if (isSelected) UltronRed else Color.Transparent)
                                 .clickable { currentState = state }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -242,10 +235,7 @@ fun UltronVoiceAssistantScreen(
                             Text(
                                 text = state.label,
                                 color = if (isSelected) OnPrimary else OnSurfaceMuted,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 10.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                letterSpacing = 0.6.sp
+                                style = MaterialTheme.typography.labelMedium
                             )
                         }
                     }
@@ -285,22 +275,18 @@ fun UltronVoiceAssistantScreen(
                         Text(
                             text = "USER // LIVE TRANSCRIPT",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            letterSpacing = 0.6.sp
+                            style = MaterialTheme.typography.labelSmall
                         )
                         Text(
                             text = "00:02.4",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                     Text(
                         text = userTranscript,
                         color = OnBackground,
-                        fontFamily = FontFamily.SansSerif,
-                        fontSize = 16.sp
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
 
@@ -332,26 +318,19 @@ fun UltronVoiceAssistantScreen(
                             Text(
                                 text = "ULTRON // NEURAL RESPONSE",
                                 color = UltronRed,
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.6.sp
+                                style = MaterialTheme.typography.labelSmall
                             )
                         }
                         Text(
                             text = "CONFIDENCE 99.9%",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp
+                            style = MaterialTheme.typography.labelSmall
                         )
                     }
                     Text(
                         text = currentState.response,
                         color = OnBackground,
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp
+                        style = MaterialTheme.typography.headlineLarge
                     )
                 }
             }
@@ -365,33 +344,42 @@ fun UltronVoiceAssistantScreen(
                     modifier = Modifier.size(96.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Kinetic Ripple Rings
-                    val infiniteTransition = rememberInfiniteTransition(label = "mic_ripple")
-                    val rippleScale by infiniteTransition.animateFloat(
-                        initialValue = 0.95f,
-                        targetValue = 1.5f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(1800, easing = FastOutSlowInEasing),
-                            repeatMode = RepeatMode.Restart
-                        ),
-                        label = "ripple"
-                    )
-                    val rippleAlpha by infiniteTransition.animateFloat(
-                        initialValue = 0.7f,
-                        targetValue = 0f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(1800, easing = FastOutSlowInEasing),
-                            repeatMode = RepeatMode.Restart
-                        ),
-                        label = "ripple_alpha"
-                    )
+                    // Kinetic Ripple Rings (Phase 4: reduced motion fallback)
+                    if (reduceMotion) {
+                        Box(
+                            modifier = Modifier
+                                .size(76.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, UltronRed.copy(alpha = 0.3f), CircleShape)
+                        )
+                    } else {
+                        val infiniteTransition = rememberInfiniteTransition(label = "mic_ripple")
+                        val rippleScale by infiniteTransition.animateFloat(
+                            initialValue = 0.95f,
+                            targetValue = 1.5f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(1800, easing = FastOutSlowInEasing),
+                                repeatMode = RepeatMode.Restart
+                            ),
+                            label = "ripple"
+                        )
+                        val rippleAlpha by infiniteTransition.animateFloat(
+                            initialValue = 0.7f,
+                            targetValue = 0f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(1800, easing = FastOutSlowInEasing),
+                                repeatMode = RepeatMode.Restart
+                            ),
+                            label = "ripple_alpha"
+                        )
 
-                    Box(
-                        modifier = Modifier
-                            .size(76.dp * rippleScale)
-                            .clip(CircleShape)
-                            .border(1.5.dp, UltronRed.copy(alpha = rippleAlpha), CircleShape)
-                    )
+                        Box(
+                            modifier = Modifier
+                                .size(76.dp * rippleScale)
+                                .clip(CircleShape)
+                                .border(1.5.dp, UltronRed.copy(alpha = rippleAlpha), CircleShape)
+                        )
+                    }
 
                     // Main Central Mic Button
                     Box(
@@ -421,9 +409,7 @@ fun UltronVoiceAssistantScreen(
                 Text(
                     text = currentState.hint,
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    letterSpacing = 0.8.sp
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
         }
@@ -456,9 +442,7 @@ fun UltronVoiceAssistantScreen(
                 Text(
                     text = "CORE",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    letterSpacing = 0.6.sp
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
 
@@ -479,10 +463,7 @@ fun UltronVoiceAssistantScreen(
                 Text(
                     text = "VOICE",
                     color = UltronRed,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.6.sp
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
 
@@ -504,9 +485,7 @@ fun UltronVoiceAssistantScreen(
                 Text(
                     text = "CHAT",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 10.sp,
-                    letterSpacing = 0.6.sp
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
         }
@@ -521,16 +500,7 @@ private fun VoiceAcousticWaveform(
     state: VoiceState,
     modifier: Modifier = Modifier
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "waveform")
-    val phase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2 * PI.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1400, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "phase"
-    )
+    val reduceMotion = LocalReduceMotion.current
 
     Column(
         modifier = modifier,
@@ -543,56 +513,92 @@ private fun VoiceAcousticWaveform(
             Text(
                 text = "ACOUSTIC MATRIX",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                letterSpacing = 0.6.sp
+                style = MaterialTheme.typography.labelSmall
             )
             Text(
                 text = state.freq,
                 color = UltronRed,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 10.sp,
-                letterSpacing = 0.6.sp
+                style = MaterialTheme.typography.labelSmall
             )
         }
 
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(72.dp)
-        ) {
-            val bars = 36
-            val barWidth = 4.dp.toPx()
-            val totalWidth = size.width
-            val gap = (totalWidth - bars * barWidth) / (bars - 1)
-            val centerY = size.height / 2f
+        if (reduceMotion) {
+            // Static centered bar under reduced motion
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(72.dp)
+            ) {
+                val bars = 36
+                val barWidth = 4.dp.toPx()
+                val totalWidth = size.width
+                val gap = (totalWidth - bars * barWidth) / (bars - 1)
+                val centerY = size.height / 2f
+                val staticAmp = 12f
 
-            for (i in 0 until bars) {
-                val norm = i.toFloat() / (bars - 1).toFloat()
-                val envelope = sin(norm * PI.toFloat())
+                for (i in 0 until bars) {
+                    val x = i * (barWidth + gap)
+                    val y = centerY - staticAmp
+                    val color = if (i % 3 == 0) UltronRed else CrimsonRed
 
-                val amp = when (state) {
-                    VoiceState.LISTENING -> {
-                        (12f + abs(sin(phase + i * 0.45f)) * 28f) * envelope
-                    }
-                    VoiceState.PROCESSING -> {
-                        (6f + abs(cos(phase * 1.4f + i * 0.7f)) * 16f) * (0.4f + 0.6f * envelope)
-                    }
-                    VoiceState.SPEAKING -> {
-                        (16f + abs(sin(phase * 1.2f + i * 0.35f)) * 34f) * envelope
-                    }
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(x, y),
+                        size = Size(barWidth, staticAmp * 2),
+                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                    )
                 }
+            }
+        } else {
+            val infiniteTransition = rememberInfiniteTransition(label = "waveform")
+            val phase by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 2 * PI.toFloat(),
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1400, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "phase"
+            )
 
-                val x = i * (barWidth + gap)
-                val y = centerY - amp
-                val color = if (i % 3 == 0) UltronRed else CrimsonRed
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(72.dp)
+            ) {
+                val bars = 36
+                val barWidth = 4.dp.toPx()
+                val totalWidth = size.width
+                val gap = (totalWidth - bars * barWidth) / (bars - 1)
+                val centerY = size.height / 2f
 
-                drawRoundRect(
-                    color = color,
-                    topLeft = Offset(x, y),
-                    size = Size(barWidth, amp * 2),
-                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
-                )
+                for (i in 0 until bars) {
+                    val norm = i.toFloat() / (bars - 1).toFloat()
+                    val envelope = sin(norm * PI.toFloat())
+
+                    val amp = when (state) {
+                        VoiceState.LISTENING -> {
+                            (12f + abs(sin(phase + i * 0.45f)) * 28f) * envelope
+                        }
+                        VoiceState.PROCESSING -> {
+                            (6f + abs(cos(phase * 1.4f + i * 0.7f)) * 16f) * (0.4f + 0.6f * envelope)
+                        }
+                        VoiceState.SPEAKING -> {
+                            (16f + abs(sin(phase * 1.2f + i * 0.35f)) * 34f) * envelope
+                        }
+                    }
+
+                    val x = i * (barWidth + gap)
+                    val y = centerY - amp
+                    val color = if (i % 3 == 0) UltronRed else CrimsonRed
+
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(x, y),
+                        size = Size(barWidth, amp * 2),
+                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                    )
+                }
             }
         }
     }

@@ -123,7 +123,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "ULTRON // OS 4.2",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     letterSpacing = 1.2.sp
@@ -136,7 +135,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "SYNC 99.8%",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     letterSpacing = 0.6.sp
                 )
@@ -175,7 +173,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "ULTRON",
                     color = OnBackground,
-                    fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.Bold,
                     fontSize = 32.sp,
                     letterSpacing = 2.sp,
@@ -184,7 +181,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "ADVANCED INTELLIGENCE SYSTEM",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                     letterSpacing = 0.8.sp,
                     textAlign = TextAlign.Center
@@ -224,7 +220,7 @@ fun UltronHomeDashboard(
                         val isSelected = currentState == state
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(if (isSelected) UltronRed else Color.Transparent)
                                 .clickable { currentState = state }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -233,7 +229,6 @@ fun UltronHomeDashboard(
                             Text(
                                 text = state.label,
                                 color = if (isSelected) OnPrimary else OnSurfaceMuted,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                 letterSpacing = 0.6.sp
@@ -244,7 +239,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = currentState.readout,
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     letterSpacing = 0.6.sp
                 )
@@ -319,7 +313,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "CORE",
                     color = UltronRed,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp
@@ -344,7 +337,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "VOICE",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     letterSpacing = 0.6.sp
                 )
@@ -368,7 +360,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "CHAT",
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     letterSpacing = 0.6.sp
                 )
@@ -392,7 +383,6 @@ fun UltronHomeDashboard(
                 Text(
                     text = "VISION",
                     color = UltronRed,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp
@@ -428,7 +418,6 @@ private fun TelemetryCard(
             Text(
                 text = title,
                 color = OnBackground,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.6.sp
@@ -436,7 +425,6 @@ private fun TelemetryCard(
             Text(
                 text = subtitle,
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 letterSpacing = 0.6.sp
             )

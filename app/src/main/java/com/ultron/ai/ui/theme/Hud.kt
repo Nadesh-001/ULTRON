@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.sp
 
 /** Monospaced capitals for labels, states and figures. */
 val HudLabelStyle = TextStyle(
-    fontFamily = FontFamily.Monospace,
     fontWeight = FontWeight.Medium,
     fontSize = 11.sp,
     lineHeight = 14.sp,
@@ -69,7 +68,6 @@ val HudLabelStyle = TextStyle(
 
 /** The wordmark: wide-tracked, the way the suit spells its own name. */
 val HudBrandStyle = TextStyle(
-    fontFamily = FontFamily.Monospace,
     fontWeight = FontWeight.Bold,
     fontSize = 15.sp,
     letterSpacing = 4.sp

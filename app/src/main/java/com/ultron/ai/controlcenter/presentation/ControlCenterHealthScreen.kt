@@ -58,7 +58,6 @@ fun ControlCenterHealthScreen(
             Text(
                 text = "MODEL HEALTH MONITOR",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -103,7 +102,6 @@ fun ControlCenterHealthScreen(
             Text(
                 text = "AI PROVIDERS",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -125,7 +123,6 @@ fun ControlCenterHealthScreen(
                         Text(
                             text = "PRIMARY",
                             color = UltronRed,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -138,7 +135,6 @@ fun ControlCenterHealthScreen(
                         Text(
                             text = "KEY CONFIGURED",
                             color = SuccessGreen,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                     }
@@ -157,7 +153,6 @@ fun ControlCenterHealthScreen(
                         Text(
                             text = "FUTURE SLOT",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                         Text(
@@ -171,7 +166,6 @@ fun ControlCenterHealthScreen(
                         Text(
                             text = "NOT CONFIGURED",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                     }
@@ -184,7 +178,6 @@ fun ControlCenterHealthScreen(
             Text(
                 text = "FAILOVER & ROUTING POLICY",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -233,7 +226,6 @@ fun ControlCenterHealthScreen(
                         Text(
                             text = "${config.maxRetries} RETRIES",
                             color = UltronRed,
-                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
                         )
@@ -281,7 +273,6 @@ private fun HealthMonitorItem(
                 Text(
                     text = details,
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp
                 )
             }
@@ -289,7 +280,6 @@ private fun HealthMonitorItem(
         Text(
             text = statusText,
             color = statusColor,
-            fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             fontSize = 10.sp
         )

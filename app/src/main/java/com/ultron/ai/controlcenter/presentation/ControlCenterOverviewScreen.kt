@@ -56,7 +56,6 @@ fun ControlCenterOverviewScreen(
             Text(
                 text = "A // AI CONNECTION STATUS",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -96,14 +95,12 @@ fun ControlCenterOverviewScreen(
                         Text(
                             text = telemetry.statusMessage,
                             color = if (telemetry.isGroqConnected) SuccessGreen else UltronRed,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "AVG: ${telemetry.averageLatencyMs}MS • ${telemetry.lastSuccessTimeAgo}",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                     }
@@ -140,13 +137,11 @@ fun ControlCenterOverviewScreen(
                         Text(
                             text = "GROQ FALLBACK",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                         Text(
                             text = "STANDBY READY",
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                     }
@@ -159,7 +154,6 @@ fun ControlCenterOverviewScreen(
             Text(
                 text = "B // LOCALLY TRACKED USAGE (24H)",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -211,7 +205,6 @@ fun ControlCenterOverviewScreen(
             Text(
                 text = "C // API RATE LIMITS (PROVIDER HEADERS)",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -234,13 +227,11 @@ fun ControlCenterOverviewScreen(
                             Text(
                                 text = "REQUESTS / MIN (RPM)",
                                 color = OnBackground,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
                             )
                             Text(
                                 text = "${telemetry.remainingRpm} / ${telemetry.totalRpm} REM",
                                 color = OnBackground,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
                             )
                         }
@@ -270,13 +261,11 @@ fun ControlCenterOverviewScreen(
                             Text(
                                 text = "TOKENS / MIN (TPM)",
                                 color = OnBackground,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
                             )
                             Text(
                                 text = "${telemetry.remainingTpm} / ${telemetry.totalTpm} REM",
                                 color = OnBackground,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
                             )
                         }
@@ -300,7 +289,6 @@ fun ControlCenterOverviewScreen(
                     Text(
                         text = "RESET IN: ${telemetry.rateLimitResetSeconds}S // X-RATELIMIT-RESET-TOKENS",
                         color = OnSurfaceMuted,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp
                     )
                 }
@@ -312,7 +300,6 @@ fun ControlCenterOverviewScreen(
             Text(
                 text = "D // ACTIVE ROUTING MODELS",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -352,7 +339,6 @@ fun ControlCenterOverviewScreen(
             Text(
                 text = "E // QUICK ACTIONS",
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 letterSpacing = 1.2.sp
             )
@@ -364,7 +350,7 @@ fun ControlCenterOverviewScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(UltronRed)
                         .clickable { viewModel.selectTab(ControlCenterTab.MODELS) }
                         .padding(vertical = 10.dp),
@@ -373,7 +359,6 @@ fun ControlCenterOverviewScreen(
                     Text(
                         text = "SWITCH MODEL",
                         color = OnPrimary,
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp
                     )
@@ -381,9 +366,9 @@ fun ControlCenterOverviewScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(6.dp))
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .clickable { viewModel.selectTab(ControlCenterTab.MODELS) }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
@@ -391,7 +376,6 @@ fun ControlCenterOverviewScreen(
                     Text(
                         text = "CONFIGURE BACKUP",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
                     )
                 }
@@ -404,9 +388,9 @@ fun ControlCenterOverviewScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(6.dp))
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .clickable { viewModel.selectTab(ControlCenterTab.USAGE) }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
@@ -414,16 +398,15 @@ fun ControlCenterOverviewScreen(
                     Text(
                         text = "VIEW ANALYTICS",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
                     )
                 }
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(6.dp))
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .clickable { viewModel.testConnection() }
                         .padding(vertical = 10.dp),
                     contentAlignment = Alignment.Center
@@ -431,7 +414,6 @@ fun ControlCenterOverviewScreen(
                     Text(
                         text = "TEST CONNECTION",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
                     )
                 }
@@ -460,7 +442,6 @@ private fun UsageSummaryCard(
             Text(
                 text = title,
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp
             )
             Text(
@@ -468,12 +449,10 @@ private fun UsageSummaryCard(
                 color = valueColor,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                fontFamily = FontFamily.Monospace
             )
             Text(
                 text = subtitle,
                 color = subtitleColor,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp
             )
         }
@@ -505,7 +484,6 @@ private fun ActiveModelRow(
                 Text(
                     text = role,
                     color = if (isPrimary) UltronRed else OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -520,14 +498,12 @@ private fun ActiveModelRow(
                 Text(
                     text = capabilities,
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp
                 )
             }
             Text(
                 text = status,
                 color = SuccessGreen,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold
             )

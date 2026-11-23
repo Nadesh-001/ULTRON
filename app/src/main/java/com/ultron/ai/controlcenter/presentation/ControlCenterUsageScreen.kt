@@ -75,7 +75,7 @@ fun ControlCenterUsageScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(if (isSelected) UltronRed else androidx.compose.ui.graphics.Color.Transparent)
                         .clickable { viewModel.selectTimeframe(tf) }
                         .padding(vertical = 6.dp),
@@ -84,7 +84,6 @@ fun ControlCenterUsageScreen(
                     Text(
                         text = tf.label,
                         color = if (isSelected) OnPrimary else OnSurfaceMuted,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     )
@@ -115,7 +114,6 @@ fun ControlCenterUsageScreen(
                     Text(
                         text = "BILLING & CREDITS",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -147,13 +145,11 @@ fun ControlCenterUsageScreen(
                     Text(
                         text = "DAILY TOKEN USAGE (LOCAL)",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
                     )
                     Text(
                         text = "${String.format("%,d", usage.totalTokens)} TOKENS",
                         color = UltronRed,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -188,7 +184,6 @@ fun ControlCenterUsageScreen(
                 Text(
                     text = "MODEL-WISE CONSUMPTION",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp
                 )
 
@@ -233,13 +228,11 @@ fun ControlCenterUsageScreen(
                     Text(
                         text = "API ERROR FREQUENCY",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
                     )
                     Text(
                         text = "${usage.successRatePercentage}% SUCCESS",
                         color = SuccessGreen,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -322,7 +315,6 @@ private fun ModelConsumptionBar(
             Text(
                 text = percentageText,
                 color = OnSurfaceMuted,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp
             )
         }
@@ -353,16 +345,15 @@ private fun ErrorStatCard(
 ) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(SurfaceContainerLow)
-            .border(1.dp, OutlineVariant, RoundedCornerShape(6.dp))
+            .border(1.dp, OutlineVariant, RoundedCornerShape(8.dp))
             .padding(10.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
                 color = accentColor,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp
             )
             Text(
@@ -370,7 +361,6 @@ private fun ErrorStatCard(
                 color = OnBackground,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                fontFamily = FontFamily.Monospace
             )
         }
     }

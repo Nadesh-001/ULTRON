@@ -182,7 +182,6 @@ fun VisionCameraScreen(
                 Text(
                     text = "ULTRON // VISION",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     letterSpacing = 1.2.sp
@@ -255,9 +254,9 @@ fun VisionCameraScreen(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Row(
@@ -273,7 +272,6 @@ fun VisionCameraScreen(
                         Text(
                             text = "MODE: ${state.mode.tag} // CAMERAX",
                             color = OnBackground,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             letterSpacing = 0.6.sp
                         )
@@ -300,7 +298,6 @@ fun VisionCameraScreen(
                             Text(
                                 text = "ML KIT STATUS",
                                 color = UltronRed,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.6.sp
@@ -316,7 +313,7 @@ fun VisionCameraScreen(
 
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(UltronRed)
                                 .clickable {
                                     viewModel.captureAndAnalyze {
@@ -328,7 +325,6 @@ fun VisionCameraScreen(
                             Text(
                                 text = "ANALYZE",
                                 color = OnPrimary,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.8.sp
@@ -351,7 +347,6 @@ fun VisionCameraScreen(
                     Text(
                         text = "CAMERA PERMISSION REQUIRED",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         letterSpacing = 1.sp
@@ -364,7 +359,7 @@ fun VisionCameraScreen(
                     )
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(UltronRed)
                             .clickable { permissionLauncher.launch(Manifest.permission.CAMERA) }
                             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -372,7 +367,6 @@ fun VisionCameraScreen(
                         Text(
                             text = "GRANT PERMISSION",
                             color = OnPrimary,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -393,16 +387,15 @@ fun VisionCameraScreen(
                 val isSelected = state.mode == mode
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(if (isSelected) UltronRed else SurfaceDark)
-                        .border(1.dp, if (isSelected) UltronRed else OutlineDim, RoundedCornerShape(4.dp))
+                        .border(1.dp, if (isSelected) UltronRed else OutlineDim, RoundedCornerShape(8.dp))
                         .clickable { viewModel.selectMode(mode) }
                         .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = mode.displayName,
                         color = if (isSelected) OnPrimary else OnSurfaceMuted,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         letterSpacing = 0.6.sp
@@ -443,7 +436,6 @@ fun VisionCameraScreen(
                 Text(
                     text = "GALLERY",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     letterSpacing = 0.6.sp
                 )
@@ -497,7 +489,6 @@ fun VisionCameraScreen(
                 Text(
                     text = "ASK AI",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     letterSpacing = 0.6.sp
                 )

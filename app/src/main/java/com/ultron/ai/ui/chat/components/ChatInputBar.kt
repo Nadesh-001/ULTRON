@@ -118,7 +118,7 @@ fun ChatInputBar(
                     color = OnSurfaceMuted
                 )
             },
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(999.dp),
             textStyle = MaterialTheme.typography.bodyLarge,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = if (isListening) ErrorColor else UltronRed,

@@ -179,7 +179,6 @@ fun SettingsScreen(
 
                     Text(
                         text = "ULTRON // SYSTEMS",
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
                         color = OnBackground,
@@ -194,9 +193,9 @@ fun SettingsScreen(
                     // Diagnostics Button
                     Row(
                         modifier = Modifier
-                            .background(SurfaceContainer, RoundedCornerShape(4.dp))
-                            .border(1.dp, Outline, RoundedCornerShape(4.dp))
-                            .clip(RoundedCornerShape(4.dp))
+                            .background(SurfaceContainer, RoundedCornerShape(8.dp))
+                            .border(1.dp, Outline, RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = onOpenDiagnostics)
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -210,7 +209,6 @@ fun SettingsScreen(
                         )
                         Text(
                             text = "DIAGNOSTICS",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = OnBackground,
@@ -260,7 +258,6 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     text = "01 // PRIMARY HUD",
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = UltronRed,
@@ -268,7 +265,6 @@ fun SettingsScreen(
                                 )
                                 Text(
                                     text = "AUTONOMOUS EXECUTION MODE",
-                                    fontFamily = FontFamily.SansSerif,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = OnBackground
@@ -323,7 +319,6 @@ fun SettingsScreen(
                                 Icon(Icons.Filled.Emergency, contentDescription = null, tint = Color.Black, modifier = Modifier.size(18.dp))
                                 Text(
                                     text = "EMERGENCY STOP",
-                                    fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     color = Color.Black,
@@ -345,7 +340,6 @@ fun SettingsScreen(
                     ) {
                         Text(
                             text = "02 // INTELLIGENCE · GROQ (LLM CORE)",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = OnSurfaceMuted,
@@ -353,10 +347,9 @@ fun SettingsScreen(
                         )
                         Text(
                             text = if (apiKey.isNotBlank()) "CONFIGURED" else "NOT SET",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (apiKey.isNotBlank()) Color(0xFF22C55E) else UltronRed
+                            color = if (apiKey.isNotBlank()) SuccessGreen else UltronRed
                         )
                     }
 
@@ -364,7 +357,6 @@ fun SettingsScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
                                 text = "GROQ API KEY",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = OnSurfaceMuted,
                                 letterSpacing = 1.sp
@@ -404,9 +396,9 @@ fun SettingsScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .background(SurfaceContainerHigh, RoundedCornerShape(4.dp))
-                                        .border(1.dp, if (isSaved) Color(0xFF22C55E) else UltronRed, RoundedCornerShape(4.dp))
-                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(SurfaceContainerHigh, RoundedCornerShape(8.dp))
+                                        .border(1.dp, if (isSaved) SuccessGreen else UltronRed, RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .clickable {
                                             viewModel.saveApiKey()
                                             showMsg("API Key Saved Successfully.")
@@ -415,10 +407,9 @@ fun SettingsScreen(
                                 ) {
                                     Text(
                                         text = if (isSaved) "KEY SAVED" else "SAVE KEY",
-                                        fontFamily = FontFamily.Monospace,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSaved) Color(0xFF22C55E) else UltronRed,
+                                        color = if (isSaved) SuccessGreen else UltronRed,
                                         letterSpacing = 1.sp
                                     )
                                 }
@@ -428,7 +419,6 @@ fun SettingsScreen(
 
                             Text(
                                 text = "INFERENCE MODEL",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = OnSurfaceMuted,
                                 letterSpacing = 1.sp
@@ -464,7 +454,6 @@ fun SettingsScreen(
                                             text = {
                                                 Text(
                                                     text = modelOption,
-                                                    fontFamily = FontFamily.Monospace,
                                                     fontSize = 12.sp,
                                                     color = OnBackground
                                                 )
@@ -487,7 +476,6 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "03 // ACOUSTIC & VOICE (VOSK & EDGETTS)",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnSurfaceMuted,
@@ -537,7 +525,6 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "04 // MESSAGING & NOTIFICATIONS INTERCEPT",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnSurfaceMuted,
@@ -581,7 +568,6 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "05 // SECURE SERVICES & INTEGRATIONS",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnSurfaceMuted,
@@ -618,7 +604,6 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "06 // NEURAL MEMORY & DIRECTIVES",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnSurfaceMuted,
@@ -658,7 +643,6 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = "07 // SECURITY, LOCK POLICY & TELEMETRY",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnSurfaceMuted,
@@ -747,14 +731,12 @@ private fun SettingToggleRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                fontFamily = FontFamily.SansSerif,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = OnBackground
             )
             Text(
                 text = subtitle,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 color = OnSurfaceMuted,
                 letterSpacing = 0.8.sp
@@ -792,30 +774,27 @@ private fun SettingActionRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
-                fontFamily = FontFamily.SansSerif,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = OnBackground
             )
             Text(
                 text = subtitle,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
-                color = if (subtitle.contains("HEALTHY") || subtitle.contains("CONNECTED") || subtitle.contains("GRANTED") || subtitle.contains("VERIFIED")) Color(0xFF22C55E) else OnSurfaceMuted,
+                color = if (subtitle.contains("HEALTHY") || subtitle.contains("CONNECTED") || subtitle.contains("GRANTED") || subtitle.contains("VERIFIED")) SuccessGreen else OnSurfaceMuted,
                 letterSpacing = 0.8.sp
             )
         }
 
         Box(
             modifier = Modifier
-                .background(SurfaceContainerHigh, RoundedCornerShape(4.dp))
-                .border(1.dp, Outline, RoundedCornerShape(4.dp))
-                .clip(RoundedCornerShape(4.dp))
+                .background(SurfaceContainerHigh, RoundedCornerShape(8.dp))
+                .border(1.dp, Outline, RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .padding(horizontal = 10.dp, vertical = 5.dp)
         ) {
             Text(
                 text = actionLabel,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = UltronRed,
@@ -832,8 +811,8 @@ private fun StatusBadge(
 ) {
     Row(
         modifier = Modifier
-            .background(SurfaceContainerHigh, RoundedCornerShape(4.dp))
-            .border(1.dp, Outline, RoundedCornerShape(4.dp))
+            .background(SurfaceContainerHigh, RoundedCornerShape(8.dp))
+            .border(1.dp, Outline, RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -841,11 +820,10 @@ private fun StatusBadge(
         Box(
             modifier = Modifier
                 .size(6.dp)
-                .background(if (isActive) Color(0xFF22C55E) else UltronRed, CircleShape)
+                .background(if (isActive) SuccessGreen else UltronRed, CircleShape)
         )
         Text(
             text = label,
-            fontFamily = FontFamily.Monospace,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             color = OnBackground,

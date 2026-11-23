@@ -86,12 +86,12 @@ fun UltronAssistantOverlaySheet(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(SurfaceContainer)
             .border(
                 width = 2.dp,
                 color = UltronRed,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                shape = RoundedCornerShape(16.dp)
             )
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -374,9 +374,9 @@ private fun OverlayActionChip(
 ) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(SurfaceContainerHigh)
-            .border(1.dp, Outline, RoundedCornerShape(4.dp))
+            .border(1.dp, Outline, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

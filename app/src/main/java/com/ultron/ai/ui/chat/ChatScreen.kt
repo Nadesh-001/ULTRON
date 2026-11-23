@@ -197,7 +197,6 @@ fun ChatScreen(
 
                         Text(
                             text = "ULTRON // OS 4.2",
-                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = OnBackground,
@@ -211,7 +210,6 @@ fun ChatScreen(
                     ) {
                         Text(
                             text = "SYNC 99.8%",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             color = OnSurfaceMuted,
                             letterSpacing = 0.8.sp
@@ -244,7 +242,6 @@ fun ChatScreen(
                 ) {
                     Text(
                         text = "ENCRYPTED NEURAL CHANNEL",
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
                         color = OnSurfaceMuted,
                         letterSpacing = 1.sp
@@ -254,21 +251,20 @@ fun ChatScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier
-                            .background(SurfaceContainer, RoundedCornerShape(4.dp))
-                            .border(1.dp, Outline, RoundedCornerShape(4.dp))
+                            .background(SurfaceContainer, RoundedCornerShape(8.dp))
+                            .border(1.dp, Outline, RoundedCornerShape(8.dp))
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
                                 .background(
-                                    if (uiState.isLoading) UltronRed else Color(0xFF22C55E),
+                                    if (uiState.isLoading) UltronRed else SuccessGreen,
                                     CircleShape
                                 )
                         )
                         Text(
                             text = if (uiState.isLoading) "STREAMING" else "ONLINE",
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = OnBackground,
@@ -295,7 +291,7 @@ fun ChatScreen(
                             Box(
                                 modifier = Modifier
                                     .size(64.dp)
-                                    .background(Color(0xFF3B0808), CircleShape)
+                                    .background(UserBubble, CircleShape)
                                     .border(1.5.dp, UltronRed, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -308,7 +304,6 @@ fun ChatScreen(
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
                                 text = "NEURAL LINK STANDBY",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = OnBackground,
@@ -317,7 +312,6 @@ fun ChatScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = "Encrypted conversation channel active. Issue a directive below or trigger quick scans.",
-                                fontFamily = FontFamily.SansSerif,
                                 fontSize = 12.sp,
                                 color = OnSurfaceMuted,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -432,15 +426,14 @@ private fun QuickChip(
 ) {
     Box(
         modifier = Modifier
-            .background(SurfaceContainer, RoundedCornerShape(4.dp))
-            .border(1.dp, Outline, RoundedCornerShape(4.dp))
-            .clip(RoundedCornerShape(4.dp))
+            .background(SurfaceContainer, RoundedCornerShape(8.dp))
+            .border(1.dp, Outline, RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(
             text = label,
-            fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             color = OnSurfaceMuted,
             letterSpacing = 0.8.sp

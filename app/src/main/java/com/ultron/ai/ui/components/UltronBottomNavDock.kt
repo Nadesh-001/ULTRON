@@ -98,7 +98,6 @@ private fun UltronNavItem(
         Text(
             text = label,
             color = tint,
-            fontFamily = FontFamily.Monospace,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             fontSize = 11.sp,
             letterSpacing = 1.sp

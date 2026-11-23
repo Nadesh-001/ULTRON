@@ -81,7 +81,6 @@ private fun UserMessageBubble(
         // Operator Header
         Text(
             text = "OPERATOR // $timeString",
-            fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             color = OnSurfaceMuted,
             letterSpacing = 0.8.sp
@@ -94,28 +93,17 @@ private fun UserMessageBubble(
                     .widthIn(max = 320.dp)
                     .background(
                         color = SurfaceContainerHigh,
-                        shape = RoundedCornerShape(
-                            topStart = 12.dp,
-                            topEnd = 4.dp,
-                            bottomStart = 12.dp,
-                            bottomEnd = 12.dp
-                        )
+                        shape = RoundedCornerShape(12.dp)
                     )
                     .border(
                         width = 1.dp,
                         color = Outline,
-                        shape = RoundedCornerShape(
-                            topStart = 12.dp,
-                            topEnd = 4.dp,
-                            bottomStart = 12.dp,
-                            bottomEnd = 12.dp
-                        )
+                        shape = RoundedCornerShape(12.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Text(
                     text = message.content,
-                    fontFamily = FontFamily.SansSerif,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     color = OnBackground
@@ -179,7 +167,7 @@ private fun UltronMessageBubble(
             Box(
                 modifier = Modifier
                     .size(18.dp)
-                    .background(Color(0xFF3B0808), CircleShape)
+                    .background(UserBubble, CircleShape)
                     .border(1.dp, UltronRed, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -192,7 +180,6 @@ private fun UltronMessageBubble(
 
             Text(
                 text = if (isStreaming) "ULTRON // STREAMING" else "ULTRON // CORE",
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = UltronRed,
@@ -201,7 +188,6 @@ private fun UltronMessageBubble(
 
             Text(
                 text = timeString,
-                fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
                 color = OnSurfaceMuted
             )
@@ -214,29 +200,18 @@ private fun UltronMessageBubble(
                     .widthIn(max = 340.dp)
                     .background(
                         color = SurfaceContainer,
-                        shape = RoundedCornerShape(
-                            topStart = 4.dp,
-                            topEnd = 12.dp,
-                            bottomStart = 12.dp,
-                            bottomEnd = 12.dp
-                        )
+                        shape = RoundedCornerShape(12.dp)
                     )
                     .border(
                         width = 1.dp,
-                        color = if (isStreaming) UltronRed else Color(0xFF3B0808),
-                        shape = RoundedCornerShape(
-                            topStart = 4.dp,
-                            topEnd = 12.dp,
-                            bottomStart = 12.dp,
-                            bottomEnd = 12.dp
-                        )
+                        color = if (isStreaming) UltronRed else UserBubble,
+                        shape = RoundedCornerShape(12.dp)
                     )
                     .padding(horizontal = 14.dp, vertical = 12.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = message.content,
-                        fontFamily = FontFamily.SansSerif,
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         color = OnBackground
@@ -255,7 +230,6 @@ private fun UltronMessageBubble(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "SYNTHESIZING TOKENS",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = OnSurfaceMuted,
                                 letterSpacing = 1.sp
@@ -278,14 +252,12 @@ private fun UltronMessageBubble(
                         ) {
                             Text(
                                 text = "CPU: 18% LOAD",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 color = OnSurfaceMuted,
                                 letterSpacing = 0.6.sp
                             )
                             Text(
                                 text = "STATUS: OPTIMAL",
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = UltronRed,

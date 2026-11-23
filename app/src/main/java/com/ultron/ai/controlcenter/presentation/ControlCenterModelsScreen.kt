@@ -79,7 +79,6 @@ fun ControlCenterModelsScreen(
                     Text(
                         text = "SWITCH PRIMARY MODEL?",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
                         letterSpacing = 1.sp
@@ -97,9 +96,9 @@ fun ControlCenterModelsScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(SurfaceContainerHigh)
-                                .border(1.dp, OutlineDim, RoundedCornerShape(6.dp))
+                                .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                                 .clickable { viewModel.cancelSwitchPrimaryModel() }
                                 .padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
@@ -107,7 +106,6 @@ fun ControlCenterModelsScreen(
                             Text(
                                 text = "CANCEL",
                                 color = OnBackground,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
                             )
                         }
@@ -115,7 +113,7 @@ fun ControlCenterModelsScreen(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(6.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(UltronRed)
                                 .clickable { viewModel.confirmSwitchPrimaryModel() }
                                 .padding(vertical = 10.dp),
@@ -124,7 +122,6 @@ fun ControlCenterModelsScreen(
                             Text(
                                 text = "CONFIRM",
                                 color = OnPrimary,
-                                fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
                             )
@@ -169,14 +166,12 @@ private fun ModelCard(
                 Text(
                     text = designation,
                     color = if (model.isPrimary) UltronRed else OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "${model.averageLatencyMs}MS",
                     color = SuccessGreen,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -195,7 +190,6 @@ private fun ModelCard(
                 Text(
                     text = model.id,
                     color = OnSurfaceMuted,
-                    fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp
                 )
             }
@@ -209,15 +203,14 @@ private fun ModelCard(
                     val isAccent = cap == ModelCapability.TOOL_CALLING || cap == ModelCapability.VISION
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(SurfaceContainerHigh)
-                            .border(1.dp, if (isAccent) UltronRed.copy(alpha = 0.5f) else OutlineDim, RoundedCornerShape(4.dp))
+                            .border(1.dp, if (isAccent) UltronRed.copy(alpha = 0.5f) else OutlineDim, RoundedCornerShape(8.dp))
                             .padding(horizontal = 6.dp, vertical = 3.dp)
                     ) {
                         Text(
                             text = cap.label,
                             color = if (isAccent) UltronRed else OnBackground,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 9.sp,
                             fontWeight = if (isAccent) FontWeight.Bold else FontWeight.Normal
                         )
@@ -234,7 +227,7 @@ private fun ModelCard(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(UltronRed)
                             .clickable { onSetPrimary() }
                             .padding(vertical = 7.dp),
@@ -243,7 +236,6 @@ private fun ModelCard(
                         Text(
                             text = "SET PRIMARY",
                             color = OnPrimary,
-                            fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp
                         )
@@ -254,9 +246,9 @@ private fun ModelCard(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(SurfaceContainerHigh)
-                            .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                            .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                             .clickable { onSetBackup() }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
@@ -264,7 +256,6 @@ private fun ModelCard(
                         Text(
                             text = "SET BACKUP",
                             color = OnBackground,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp
                         )
                     }
@@ -273,9 +264,9 @@ private fun ModelCard(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(SurfaceContainerHigh)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                         .clickable { onTestModel() }
                         .padding(vertical = 7.dp),
                     contentAlignment = Alignment.Center
@@ -283,7 +274,6 @@ private fun ModelCard(
                     Text(
                         text = "TEST MODEL",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp
                     )
                 }

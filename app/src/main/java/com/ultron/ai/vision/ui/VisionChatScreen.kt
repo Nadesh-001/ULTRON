@@ -129,7 +129,6 @@ fun VisionChatScreen(
                 Text(
                     text = "VISUAL Q&A",
                     color = OnBackground,
-                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     letterSpacing = 1.2.sp
@@ -138,9 +137,9 @@ fun VisionChatScreen(
 
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .background(SurfaceDark)
-                    .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                    .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Row(
@@ -156,7 +155,6 @@ fun VisionChatScreen(
                     Text(
                         text = "CONTEXT LOCKED",
                         color = OnBackground,
-                        fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
                         letterSpacing = 0.6.sp
                     )
@@ -214,7 +212,6 @@ fun VisionChatScreen(
                                 Text(
                                     text = state.componentCallout,
                                     color = UltronRed,
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.6.sp
@@ -235,7 +232,6 @@ fun VisionChatScreen(
                                 Text(
                                     text = "${state.mode.tag} // CONTEXT",
                                     color = OnBackground,
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.6.sp
@@ -243,7 +239,6 @@ fun VisionChatScreen(
                                 Text(
                                     text = state.ocrResult?.fullText?.take(60)?.replace("\n", " ") ?: state.detectedSummary,
                                     color = OnSurfaceMuted,
-                                    fontFamily = FontFamily.Monospace,
                                     fontSize = 10.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -252,9 +247,9 @@ fun VisionChatScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .background(SurfaceContainerHigh)
-                                    .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                                    .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                                     .clickable {
                                         if (viewModel.copyOcrToClipboard()) {
                                             copyFeedback = true
@@ -275,7 +270,6 @@ fun VisionChatScreen(
                                     Text(
                                         text = if (copyFeedback) "COPIED" else "COPY OCR",
                                         color = if (copyFeedback) UltronRed else OnBackground,
-                                        fontFamily = FontFamily.Monospace,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -304,7 +298,6 @@ fun VisionChatScreen(
                             Text(
                                 text = "OPERATOR // ${msg.timestamp}",
                                 color = OnSurfaceMuted,
-                                fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
                                 letterSpacing = 0.6.sp
                             )
@@ -312,9 +305,9 @@ fun VisionChatScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(0.85f)
-                                    .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 2.dp, bottomStart = 8.dp, bottomEnd = 8.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .background(SurfaceContainerHigh)
-                                    .border(1.dp, OutlineDim, RoundedCornerShape(topStart = 8.dp, topEnd = 2.dp, bottomStart = 8.dp, bottomEnd = 8.dp))
+                                    .border(1.dp, OutlineDim, RoundedCornerShape(12.dp))
                                     .padding(12.dp)
                             ) {
                                 Text(
@@ -353,7 +346,6 @@ fun VisionChatScreen(
                                 Text(
                                     text = "ULTRON // VISION CORE",
                                     color = UltronRed,
-                                    fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp,
                                     letterSpacing = 0.6.sp
@@ -363,9 +355,9 @@ fun VisionChatScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp))
+                                    .clip(RoundedCornerShape(12.dp))
                                     .background(SurfaceDark)
-                                    .border(1.dp, UltronRed.copy(alpha = 0.6f), RoundedCornerShape(topStart = 2.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp))
+                                    .border(1.dp, UltronRed.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
                                     .padding(12.dp)
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -388,7 +380,6 @@ fun VisionChatScreen(
                                             Text(
                                                 text = "Synthesizing visual details...",
                                                 color = UltronRed,
-                                                fontFamily = FontFamily.Monospace,
                                                 fontSize = 10.sp
                                             )
                                         }
@@ -425,9 +416,9 @@ fun VisionChatScreen(
                 quickChips.forEach { chip ->
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .background(SurfaceDark)
-                            .border(1.dp, OutlineDim, RoundedCornerShape(4.dp))
+                            .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                             .clickable {
                                 inputText = chip
                                 viewModel.askFollowUp(chip)
@@ -438,7 +429,6 @@ fun VisionChatScreen(
                         Text(
                             text = chip,
                             color = OnSurfaceMuted,
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             letterSpacing = 0.6.sp
                         )
@@ -487,7 +477,7 @@ fun VisionChatScreen(
                     },
                     modifier = Modifier
                         .size(36.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .background(UltronRed)
                 ) {
                     Icon(
