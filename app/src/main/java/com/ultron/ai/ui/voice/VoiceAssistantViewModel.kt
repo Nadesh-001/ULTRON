@@ -115,7 +115,7 @@ class VoiceAssistantViewModel(
                     is CommandExecutor.Outcome.Reply -> outcome.text
                     is CommandExecutor.Outcome.Conversation -> {
                         val sb = StringBuilder()
-                        sendMessage(outcome.text, emptyList(), AssistantMode.ASSISTANT).collect { token ->
+                        sendMessage(outcome.text, emptyList(), AssistantMode.DEFAULT).collect { token ->
                             sb.append(token)
                             _uiState.update { it.copy(response = sb.toString()) }
                         }

@@ -254,7 +254,6 @@ fun UltronVoiceAssistantScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(if (isSelected) UltronRed else Color.Transparent)
-                                .clickable { currentState = state }
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
