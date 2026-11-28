@@ -70,9 +70,11 @@ import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnSurfaceMuted
 import com.ultron.ai.ui.theme.Outline
 import com.ultron.ai.ui.theme.OutlineVariant
+import com.ultron.ai.ui.theme.SuccessGreen
 import com.ultron.ai.ui.theme.SurfaceContainer
 import com.ultron.ai.ui.theme.SurfaceContainerLow
 import com.ultron.ai.ui.theme.UltronRed
+import com.ultron.ai.ui.theme.UserBubble
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 

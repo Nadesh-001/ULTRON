@@ -83,6 +83,7 @@ import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnSurfaceMuted
 import com.ultron.ai.ui.theme.Outline
 import com.ultron.ai.ui.theme.OutlineVariant
+import com.ultron.ai.ui.theme.SuccessGreen
 import com.ultron.ai.ui.theme.SurfaceContainer
 import com.ultron.ai.ui.theme.SurfaceContainerHigh
 import com.ultron.ai.ui.theme.SurfaceContainerLow
