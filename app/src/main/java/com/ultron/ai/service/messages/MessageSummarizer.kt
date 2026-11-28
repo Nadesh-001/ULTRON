@@ -31,9 +31,9 @@ class MessageSummarizer(
         const val MAX_TOKENS = 160
         const val MESSAGE_CHARS = 600
 
-        const val PROMPT_RU = "Ты пересказываешь владельцу телефона непрочитанные сообщения. Перескажи их по-русски " +
-            "одним-двумя короткими предложениями, от третьего лица («Просит…», «Пишет, что…»). Сохрани важное: " +
-            "время, место, числа, вопросы и просьбы. Ничего не добавляй от себя. Без кавычек, списков и markdown."
+        const val PROMPT_RU = "You tell the phone's owner what their unread messages say. Summarise them in one or " +
+            "two short sentences, third person (\"Asks you to…\", \"Says that…\"). Keep times, places, numbers, " +
+            "questions and requests. Add nothing. No quotes, lists or markdown."
         const val PROMPT_EN = "You tell the phone's owner what their unread messages say. Summarise them in one or " +
             "two short sentences, third person (\"Asks you to…\", \"Says that…\"). Keep times, places, numbers, " +
             "questions and requests. Add nothing. No quotes, lists or markdown."

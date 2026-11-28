@@ -103,7 +103,7 @@ jobs:
         run: |
           mkdir -p app/build/outputs/apk/debug
           ls -la app/build/outputs/apk/debug/ || true
-          APK_PATH=$(find app/build/outputs/apk/debug/ -name "Ultron-v0.21.0-debug.apk" | head -n 1)
+          APK_PATH=$(find app/build/outputs/apk/debug/ -name "Ultron-v*-debug.apk" | head -n 1)
           if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
             APK_PATH=$(find app/build/outputs/apk/debug/ -name "*.apk" | head -n 1)
           fi
@@ -117,7 +117,7 @@ jobs:
             echo "apk_generated=false" >> $GITHUB_OUTPUT
             exit 1
           fi
-          TARGET_APK="app/build/outputs/apk/debug/Ultron-v0.21.0-debug.apk"
+          TARGET_APK="app/build/outputs/apk/debug/Ultron-v0.22.0-debug.apk"
           if [ "$APK_PATH" != "$TARGET_APK" ]; then
             cp -f "$APK_PATH" "$TARGET_APK"
           fi
@@ -181,7 +181,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ultron-Debug-APK
-          path: app/build/outputs/apk/debug/Ultron-v0.21.0-debug.apk
+          path: app/build/outputs/apk/debug/Ultron-v0.22.0-debug.apk
           retention-days: 14
           if-no-files-found: error
 

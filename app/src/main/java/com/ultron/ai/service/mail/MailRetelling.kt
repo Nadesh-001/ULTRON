@@ -22,13 +22,9 @@ class MailRetelling(
     suspend fun summarise(text: String, russian: Boolean): String? {
         val apiKey = prefDao.get("groq_api_key")?.takeIf { it.isNotBlank() } ?: return null
         val model = catalog.model(com.ultron.ai.core.GroqModels.Role.CHAT)
-        val instruction = if (russian) {
-            "Перескажи письмо в двух-трёх коротких предложениях, чтобы его можно было прочитать вслух. " +
-                "Только суть: что сообщают или просят, сроки, цифры. Без вступлений. По-русски."
-        } else {
+        val instruction =
             "Retell this email in two or three short sentences suitable for reading aloud. " +
                 "Only the substance: what is said or asked, deadlines, numbers. No preamble."
-        }
         val out = StringBuilder()
         groq.streamCompletion(
             apiKey,

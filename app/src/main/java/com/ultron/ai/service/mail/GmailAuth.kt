@@ -64,7 +64,7 @@ class GmailAuth(private val context: Context) {
                     when {
                         r.hasResolution() && pending != null -> Result.NeedsConsent(pending)
                         token != null -> Result.Token(token)
-                        else -> Result.Failed("Google не выдал доступ к почте")
+                        else -> Result.Failed("Google did not grant mail access")
                     }
                 )
             }
@@ -74,20 +74,19 @@ class GmailAuth(private val context: Context) {
     /**
      * Reads the outcome of the consent screen. The reply is read even when
      * the screen did not finish with OK: when Google itself refuses (wrong
-     * certificate, account not allowed), the reason is in that reply, and
-     * discarding it left only a bare "text text" to go on.
+     * certificate, account not allowed), the reason is in that reply.
      */
     fun fromConsent(data: Intent?, completed: Boolean): Result {
         if (data == null) {
             return Result.Failed(
-                if (completed) "Google не вернул ответ — попробуйте ещё раз"
-                else "Окно входа закрыто без ответа. Если вы не закрывали его сами, Google показал ошибку: " +
-                    "проверьте, что приложение опубликовано (Publish app) или ваш аккаунт есть в Test users"
+                if (completed) "Google returned no response — please try again"
+                else "Sign-in window closed without response. If you did not close it, Google showed an error: " +
+                    "check that the app is published or your account is listed in Test users"
             )
         }
         return try {
             val r = client.getAuthorizationResultFromIntent(data)
-            r.accessToken?.let { Result.Token(it) } ?: Result.Failed("Доступ к почте не выдан")
+            r.accessToken?.let { Result.Token(it) } ?: Result.Failed("Mail access not granted")
         } catch (e: ApiException) {
             Result.Failed(describe(e))
         }
@@ -108,23 +107,20 @@ class GmailAuth(private val context: Context) {
         // Google reports a missing or mismatched OAuth client as a generic
         // internal error (code 8) carrying this status — the code alone hides it.
         if (e.message.orEmpty().contains("UNREGISTERED_ON_API_CONSOLE")) {
-            return "Google не нашёл ULTRON в Google Cloud (UNREGISTERED_ON_API_CONSOLE). В том же проекте, " +
-                "где включён Gmail API, нужен OAuth-клиент типа Android: пакет com.ultron.ai, " +
+            return "Google could not find ULTRON in Google Cloud (UNREGISTERED_ON_API_CONSOLE). In the same project " +
+                "where Gmail API is enabled, add an Android OAuth client for package com.ultron.ai, " +
                 "SHA-1 4B:B3:CB:54:33:D6:E0:EC:B8:4B:4F:AE:F8:15:40:D7:59:F9:82:96. " +
-                "Если клиент создан только что, подождите до получаса"
+                "If created just now, wait up to 30 minutes"
         }
         return when (code) {
-            // Not the user's fault and not fixable on the phone: the Google
-            // Cloud OAuth client is missing or registered with another
-            // package/certificate.
             CommonStatusCodes.DEVELOPER_ERROR ->
-                "Google не узнал приложение (код 10). Нужен OAuth-клиент типа Android: " +
-                    "пакет com.ultron.ai, SHA-1 4B:B3:CB:54:33:D6:E0:EC:B8:4B:4F:AE:F8:15:40:D7:59:F9:82:96"
+                "Google did not recognize the app (code 10). Needs Android OAuth client: " +
+                    "package com.ultron.ai, SHA-1 4B:B3:CB:54:33:D6:E0:EC:B8:4B:4F:AE:F8:15:40:D7:59:F9:82:96"
             CommonStatusCodes.CANCELED, SIGN_IN_CANCELLED ->
-                "Вход отменён (код $code). Если окно Google написало «доступ заблокирован», " +
-                    "приложение не опубликовано (Publish app) или аккаунт не добавлен в Test users"
-            CommonStatusCodes.NETWORK_ERROR -> "Нет сети (код $code)"
-            else -> "Google отказал во входе (код $code): ${e.message.orEmpty()}"
+                "Sign-in cancelled (code $code). If Google showed 'access blocked', " +
+                    "the app is not published or your account is not in Test users"
+            CommonStatusCodes.NETWORK_ERROR -> "Network error (code $code)"
+            else -> "Google refused sign-in (code $code): ${e.message.orEmpty()}"
         }
     }
 }

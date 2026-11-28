@@ -58,8 +58,8 @@ object ModeShortcuts {
     fun publish(context: Context, modes: List<Mode>) {
         val shortcuts = modes.sortedByDescending { it.runCount }.take(MAX).map { mode ->
             ShortcutInfoCompat.Builder(context, "mode:${mode.id}")
-                .setShortLabel("Режим ${mode.name}".take(SHORT_LABEL))
-                .setLongLabel("Режим ${mode.name}: включить или выключить")
+                .setShortLabel("Mode ${mode.name}".take(SHORT_LABEL))
+                .setLongLabel("${mode.name} mode: turn on or off")
                 .setIcon(IconCompat.createWithResource(context, R.drawable.ic_reactor_small))
                 .setIntent(
                     Intent(context, ModeShortcutActivity::class.java).setAction(ACTION).putExtra(EXTRA_ID, mode.id)

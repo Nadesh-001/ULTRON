@@ -65,9 +65,7 @@ class WebResearch(
         } catch (e: GroqApiException) {
             Log.w(TAG, "Search failed: ${e.message}")
             when {
-                e.rateLimited && russian -> "Поиск сейчас упёрся в минутный лимит Groq — спросите через минуту."
                 e.rateLimited -> "Search hit Groq's per-minute limit — ask again in a minute."
-                russian -> "Не получилось поискать в интернете: ${e.message}"
                 else -> "Couldn't search the web: ${e.message}"
             }
         }

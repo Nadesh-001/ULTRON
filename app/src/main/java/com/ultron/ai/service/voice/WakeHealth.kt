@@ -33,15 +33,15 @@ data class WakeHealth(
         Status.STARTING -> "Starting microphone..."
         Status.LISTENING -> "Listening for \"ULTRON\""
         Status.PAUSING, Status.PAUSED_FOR_COMMAND -> "Listening..."
-        Status.PAUSED_FOR_CALL -> "Пауза на время звонка"
-        Status.RECOVERING -> "Микрофон недоступен — повтор через ${retryInMs / MS_PER_SECOND} с ($attempt/$MAX_SHOWN)"
+        Status.PAUSED_FOR_CALL -> "Paused during call"
+        Status.RECOVERING -> "Microphone unavailable — retrying in ${retryInMs / MS_PER_SECOND}s ($attempt/$MAX_SHOWN)"
         Status.STOPPED -> "Stopped"
     }
 
     private fun failureText(reason: WakeFailure?): String = when (reason) {
-        WakeFailure.PERMISSION -> "Нет доступа к микрофону — откройте ULTRON и разрешите его"
-        WakeFailure.MODEL -> "Голосовая модель не установлена — скачайте её в настройках"
-        else -> "Пятница не слышит — откройте ULTRON, чтобы перезапустить"
+        WakeFailure.PERMISSION -> "Microphone permission denied — open ULTRON to grant access"
+        WakeFailure.MODEL -> "Voice model not installed — download it in Settings"
+        else -> "ULTRON cannot hear — open ULTRON to restart"
     }
 
     companion object {

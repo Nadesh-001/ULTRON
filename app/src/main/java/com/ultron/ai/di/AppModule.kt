@@ -275,11 +275,13 @@ val appModule = module {
         )
     }
     viewModel { com.ultron.ai.ui.diagnostics.DiagnosticsViewModel(get()) }
+    single { com.ultron.ai.ui.voice.SubagentStateHolder() }
     viewModel {
         com.ultron.ai.ui.voice.VoiceAssistantViewModel(
             voiceInput = get(),
             commands = get(),
             sendMessage = get(),
+            subagentState = get(),
             appContext = androidContext()
         )
     }

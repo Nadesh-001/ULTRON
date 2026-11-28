@@ -102,13 +102,13 @@ class ScreenCaptureService : Service() {
             stopIfIdle()
             return START_NOT_STICKY
         }
-        session?.finish(ScreenCapture.Result.Failed("Снимок экрана прерван новым"))
+        session?.finish(ScreenCapture.Result.Failed("Screen capture interrupted by a new request"))
         handler.post { session = Session(id).also { it.begin(code, data) } }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        session?.finish(ScreenCapture.Result.Failed("Снимок экрана остановлен"))
+        session?.finish(ScreenCapture.Result.Failed("Screen capture stopped"))
         running = null
         scope.cancel()
         thread.quitSafely()
@@ -116,7 +116,7 @@ class ScreenCaptureService : Service() {
     }
 
     private fun cancel(id: String) {
-        handler.post { session?.takeIf { it.id == id }?.finish(ScreenCapture.Result.Failed("Снимок экрана отменён")) }
+        handler.post { session?.takeIf { it.id == id }?.finish(ScreenCapture.Result.Failed("Screen capture cancelled")) }
     }
 
     private fun stopIfIdle() {
@@ -128,13 +128,13 @@ class ScreenCaptureService : Service() {
 
     private fun goForeground() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Снимок экрана", NotificationManager.IMPORTANCE_LOW)
-                .apply { description = "Пока Пятница снимает экран для анализа — одно мгновение" }
+            NotificationChannel(CHANNEL_ID, "Screen Capture", NotificationManager.IMPORTANCE_LOW)
+                .apply { description = "Shown briefly while ULTRON captures the screen for analysis" }
         )
         // Says that the screen is being captured, never what is on it.
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Пятница смотрит на экран")
-            .setContentText("Один снимок для анализа")
+            .setContentTitle("ULTRON is viewing your screen")
+            .setContentText("Single capture for analysis")
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)
             .build()
@@ -157,12 +157,12 @@ class ScreenCaptureService : Service() {
         @Volatile private var projection: MediaProjection? = null
         @Volatile private var display: VirtualDisplay? = null
         @Volatile private var reader: ImageReader? = null
-        private val timeout = Runnable { finish(ScreenCapture.Result.Failed("Экран не прислал изображение")) }
+        private val timeout = Runnable { finish(ScreenCapture.Result.Failed("Screen did not produce an image")) }
 
         private val stopped = object : MediaProjection.Callback() {
             override fun onStop() {
                 // Our own release after taking the frame stops it too; only an outside stop is a failure.
-                if (!frameTaken.get()) finish(ScreenCapture.Result.Failed("Снимок экрана остановлен"))
+                if (!frameTaken.get()) finish(ScreenCapture.Result.Failed("Screen capture stopped"))
             }
         }
 
@@ -172,7 +172,7 @@ class ScreenCaptureService : Service() {
             try {
                 val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                 val projection = manager.getMediaProjection(resultCode, data)
-                    ?: return finish(ScreenCapture.Result.Failed("Android не дал доступ к экрану"))
+                    ?: return finish(ScreenCapture.Result.Failed("Android denied screen access"))
                 this.projection = projection
                 // Registered before the display: Android 14+ requires it.
                 projection.registerCallback(stopped, handler)
@@ -188,7 +188,7 @@ class ScreenCaptureService : Service() {
                 handler.postDelayed(timeout, FRAME_TIMEOUT_MS)
             } catch (e: Exception) {
                 Log.w(TAG, "Capture could not start: ${e.javaClass.simpleName}")
-                finish(ScreenCapture.Result.Failed("Android не дал снять экран (${e.javaClass.simpleName})"))
+                finish(ScreenCapture.Result.Failed("Android blocked screen capture (${e.javaClass.simpleName})"))
             }
         }
 
@@ -209,7 +209,7 @@ class ScreenCaptureService : Service() {
                 }
                 finish(
                     jpeg?.let { ScreenCapture.Result.Image(it) }
-                        ?: ScreenCapture.Result.Failed("Снимок экрана слишком большой")
+                        ?: ScreenCapture.Result.Failed("Screen capture too large")
                 )
             }
         }

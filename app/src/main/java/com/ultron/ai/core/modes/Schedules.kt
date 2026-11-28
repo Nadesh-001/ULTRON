@@ -20,14 +20,10 @@ data class Schedule(
 /** "text text text «Toyota Touch»", "text text text text text". */
 fun describeEvent(e: ModeEvent, russian: Boolean): String = when (e.trigger) {
     Trigger.CHARGER -> when {
-        russian && e.onConnect -> "когда телефон ставят на зарядку"
-        russian -> "когда телефон снимают с зарядки"
         e.onConnect -> "when the phone goes on charge"
         else -> "when the phone comes off charge"
     }
     Trigger.BLUETOOTH, Trigger.WIFI -> when {
-        russian && e.onConnect -> "при подключении к «${e.value}»"
-        russian -> "при отключении от «${e.value}»"
         e.onConnect -> "on connecting to \"${e.value}\""
         else -> "on disconnecting from \"${e.value}\""
     }

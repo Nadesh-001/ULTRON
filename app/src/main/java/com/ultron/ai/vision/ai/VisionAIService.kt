@@ -6,20 +6,19 @@ import kotlinx.coroutines.flow.Flow
 /**
  * AI reasoning engine for ULTRON Vision.
  * Synthesizes domain-specific prompts for Object Recognition, Math Solving, OCR Analysis,
- * Live Translation, Document Intelligence, Barcode Validation, and Interactive Visual Q&A.
+ * Live Translation, Code/Screen Debugging, Scene Assistance, Document Intelligence,
+ * Barcode Validation, and Interactive Visual Q&A.
  */
 class VisionAIService(
     private val analyzeContent: AnalyzeContentUseCase
 ) {
 
-    /**
-     * Builds the foundational vision prompt based on the selected [VisionMode] and ML Kit context.
-     */
     fun buildInitialPrompt(
         mode: VisionMode,
         ocrText: String?,
         barcodeText: String?,
-        detectedLanguage: String?
+        detectedLanguage: String?,
+        targetLanguage: String = "English"
     ): String {
         val ocrSection = if (!ocrText.isNullOrBlank()) {
             "\n[Detected On-Device OCR Text]: \"$ocrText\""
@@ -55,7 +54,7 @@ class VisionAIService(
             VisionMode.TRANSLATE -> """
                 You are ULTRON Neural Translator.
                 1. Detect the original language of the text in this image.
-                2. Translate the text into clean, fluent English (and also provide the original text).
+                2. Translate the text into clean, fluent $targetLanguage (and also provide the original text).
                 3. Explain any idiomatic nuances, technical terminology, or context.
                 $ocrSection$langSection
             """.trimIndent()
@@ -68,6 +67,24 @@ class VisionAIService(
                 3. Explain the underlying formulas, laws, or theorems used.
                 4. State the final answer clearly in a dedicated conclusion.
                 $ocrSection
+            """.trimIndent()
+
+            VisionMode.CODE_DEBUG -> """
+                You are ULTRON Code & Terminal Vision Debugger.
+                Examine the code, stack trace, terminal output, or UI state in this image.
+                1. Identify the language, framework, or system shown.
+                2. Diagnose any syntax error, runtime exception, or logical bug visible.
+                3. Provide the exact fix or corrected snippet concisely.
+                $ocrSection
+            """.trimIndent()
+
+            VisionMode.SCENE_ASSIST -> """
+                You are ULTRON Spatial Scene Assistant.
+                Describe the environment in this image clearly and objectively.
+                1. Summarize the overall setting and lighting.
+                2. List key objects and their relative positions (left, center, right, foreground, background).
+                3. Note any important signs, labels, or potential obstacles.
+                $ocrSection$barcodeSection
             """.trimIndent()
 
             VisionMode.QR_BARCODE -> """
@@ -91,9 +108,6 @@ class VisionAIService(
         }
     }
 
-    /**
-     * Builds follow-up contextual prompt for Visual Q&A threads, preserving prior conversation history.
-     */
     fun buildVqaPrompt(
         userQuestion: String,
         history: List<VisionContextManager.VqaMessage>,
@@ -116,10 +130,14 @@ class VisionAIService(
         """.trimIndent()
     }
 
-    /**
-     * Executes streaming vision reasoning via [AnalyzeContentUseCase].
-     */
     suspend fun analyzeImageStream(imageBase64: String, prompt: String): Flow<String> {
         return analyzeContent.analyzeImage(imageBase64, prompt)
+    }
+
+    suspend fun translateLiveText(text: String, targetLanguage: String): Flow<String> {
+        return analyzeContent.analyzeText(
+            text = text,
+            prompt = "Translate this text into $targetLanguage concisely. Output only the translation:"
+        )
     }
 }

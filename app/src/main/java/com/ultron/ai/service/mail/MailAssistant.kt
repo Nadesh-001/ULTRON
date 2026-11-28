@@ -114,10 +114,8 @@ class MailAssistant(
             people.findSender(token, from)
         }
         target ?: return when {
-            from == null && russian -> "Во входящих пусто."
             from == null -> "Your inbox is empty."
-            russian -> "Не нашла писем от «$from» среди последних."
-            else -> "No recent mail from “$from”."
+            else -> "No recent mail from \"$from\"."
         }
 
         val mail = api.full(token, target.id)
@@ -184,11 +182,7 @@ class MailAssistant(
     private suspend fun token(russian: Boolean): String = when (val r = auth.authorize()) {
         is GmailAuth.Result.Token -> r.value
         is GmailAuth.Result.NeedsConsent -> throw NoAccess(
-            if (russian) {
-                "Gmail просит заново подтвердить доступ. " +
-                    "Откройте настройки ULTRON и нажмите «Подключить Gmail»."
-            }
-            else "Gmail wants access confirmed again. Open ULTRON's settings and tap “Connect Gmail”."
+            "Gmail wants access confirmed again. Open ULTRON's settings and tap \"Connect Gmail\"."
         )
         is GmailAuth.Result.Failed -> throw NoAccess(r.reason)
     }

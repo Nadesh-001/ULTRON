@@ -170,9 +170,7 @@ class MessageAssistant(
         if (sent) inbox.markRead(chat.key, clock())
         return when {
             sent && !echo -> "Sent."
-            sent && russian -> "Отправила «${chat.title}»: «$text»."
             sent -> "Sent to ${chat.title}: \"$text\"."
-            russian -> "Уведомление уже закрыто — ответить из него нельзя. Откройте ${chat.app}."
             else -> "The notification is gone, so I can't reply from it. Open ${chat.app}."
         }
     }

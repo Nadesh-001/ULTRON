@@ -41,30 +41,10 @@ object BriefComposer {
      */
     fun missedSummary(notifications: List<NotificationSummary>, russian: Boolean = false): String {
         if (notifications.isEmpty()) {
-            return if (russian) "Ничего нового." else "Nothing new."
+            return "Nothing new."
         }
 
         val total = notifications.size
-        if (russian) {
-            val noun = pluralRu(total, "новое уведомление", "новых уведомления", "новых уведомлений")
-            val byApp = notifications.groupBy { it.appName }
-                .entries
-                .sortedByDescending { it.value.size }
-            val named = byApp.take(MAX_APPS_NAMED).joinToString(", ") { (app, items) ->
-                if (items.size == 1) app else "$app (${items.size})"
-            }
-            val remaining = byApp.size - MAX_APPS_NAMED
-            return buildString {
-                append("$total $noun: $named")
-                if (remaining > 0) append(" и ещё $remaining")
-                append(".")
-                if (total == 1) {
-                    val only = notifications.first()
-                    val body = listOf(only.title, only.text).filter { it.isNotBlank() }.joinToString(" — ")
-                    if (body.isNotBlank()) append(" $body")
-                }
-            }
-        }
 
         val byApp = notifications.groupBy { it.appName }
             .entries
@@ -109,8 +89,7 @@ object BriefComposer {
         weather?.takeIf { it.isNotBlank() }?.let { parts += it }
 
         parts += when {
-            agenda.isEmpty() ->
-                if (russian) "В календаре на сегодня пусто." else "Nothing in the calendar today."
+            agenda.isEmpty() -> "Nothing in the calendar today."
             else -> {
                 val shown = agenda.take(MAX_AGENDA_ITEMS)
                     .joinToString(", ") { "${it.title} at ${it.timeLabel}" }

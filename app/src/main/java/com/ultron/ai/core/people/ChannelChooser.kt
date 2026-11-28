@@ -118,9 +118,7 @@ object ChannelChooser {
             is Reason.RegisteredOn ->
                 "they're on ${r.channel.label}"
             Reason.NoMessengerAbroad -> when {
-                call && russian -> "мессенджеров нет, поэтому международный звонок"
                 call -> "no messenger installed, so an international call"
-                russian -> "мессенджеров нет, поэтому международное SMS"
                 else -> "no messenger installed, so an international SMS"
             }
         }

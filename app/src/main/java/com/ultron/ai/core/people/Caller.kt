@@ -141,17 +141,13 @@ class Caller(
                     retryWaitMs = MESSENGER_RETRY_WAIT_MS
                 )
                 when {
-                    started != HandOff.Result.NOT_SEEN && russian -> "Звоню «${person.name}» в $app$why"
                     started != HandOff.Result.NOT_SEEN -> "Calling ${person.name} on $app$why"
                     // Usually its own "Call?" confirmation, which only a tap can answer.
-                    russian -> "Открыла звонок «${person.name}» в $app$why, но он не начался — подтвердите в $app"
                     else -> "Opened the $app call to ${person.name}$why, but it didn't start — confirm it in $app"
                 }
             } else {
                 openChat(choice, pkg)
-                if (russian) "Открыла чат с «${person.name}» в $app$why — нажмите трубку. " +
-                    "Звонить сразу смогу, когда в $app включена синхронизация контактов"
-                else "Opened the ${person.name} chat in $app$why — tap the call button. " +
+                "Opened the ${person.name} chat in $app$why — tap the call button. " +
                     "I can call directly once contact sync is on in $app"
             }
         } catch (e: Exception) {

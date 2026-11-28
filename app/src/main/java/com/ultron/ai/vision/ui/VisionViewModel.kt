@@ -18,13 +18,16 @@ import com.ultron.ai.vision.ocr.TextRecognitionService
 import com.ultron.ai.vision.translation.TranslationService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * ViewModel orchestrating CameraX capture, ML Kit on-device intelligence,
- * and Groq Vision model streaming in ULTRON Vision AI.
+ * ViewModel orchestrating CameraX capture, live throttled ML Kit on-device
+ * intelligence, hardware zoom, and Groq Vision model streaming.
  */
 class VisionViewModel(
     application: Application,
@@ -37,16 +40,91 @@ class VisionViewModel(
 ) : AndroidViewModel(application) {
 
     val state: StateFlow<VisionContextManager.VisualContextState> = contextManager.state
+    val zoomRatio: StateFlow<Float> = cameraController.zoomRatio
 
+    private val _liveScanHint = MutableStateFlow<String?>(null)
+    val liveScanHint: StateFlow<String?> = _liveScanHint.asStateFlow()
+
+    private val _translateTargetLang = MutableStateFlow("English")
+    val translateTargetLang: StateFlow<String> = _translateTargetLang.asStateFlow()
+
+    private val _liveTranslation = MutableStateFlow<String?>(null)
+    val liveTranslation: StateFlow<String?> = _liveTranslation.asStateFlow()
+
+    private val liveScanning = AtomicBoolean(false)
+    private var lastLiveOcrForTranslate: String = ""
+    private var lastLiveTranslateMs: Long = 0L
     private var activeAnalysisJob: Job? = null
+
+    fun setTranslateTargetLang(lang: String) {
+        _translateTargetLang.value = lang
+        lastLiveOcrForTranslate = ""
+        _liveTranslation.value = null
+    }
+
+    fun startLiveScan() {
+        cameraController.onLiveFrame = { bitmap ->
+            if (liveScanning.compareAndSet(false, true)) {
+                viewModelScope.launch(Dispatchers.Default) {
+                    try {
+                        val mode = state.value.mode
+                        val barcodes = if (mode == VisionMode.QR_BARCODE || mode == VisionMode.OBJECT) {
+                            runCatching { barcodeScanner.scanBarcodes(bitmap) }.getOrDefault(emptyList())
+                        } else emptyList()
+
+                        if (barcodes.isNotEmpty()) {
+                            val first = barcodes.first().displayValue.take(40)
+                            _liveScanHint.value = "QR/BARCODE: $first"
+                        } else {
+                            val ocr = runCatching { textRecognitionService.recognizeText(bitmap) }.getOrNull()
+                            if (ocr != null && ocr.blockCount > 0) {
+                                val snippet = ocr.fullText.lineSequence().firstOrNull()?.take(36).orEmpty()
+                                _liveScanHint.value = "OCR (${ocr.blockCount} blocks): $snippet"
+                                if (mode == VisionMode.TRANSLATE) {
+                                    val clean = ocr.fullText.trim().take(280)
+                                    val now = System.currentTimeMillis()
+                                    if (clean.length >= 3 &&
+                                        clean != lastLiveOcrForTranslate &&
+                                        now - lastLiveTranslateMs > 2200L
+                                    ) {
+                                        lastLiveOcrForTranslate = clean
+                                        lastLiveTranslateMs = now
+                                        val sb = StringBuilder()
+                                        runCatching {
+                                            visionAIService.translateLiveText(clean, _translateTargetLang.value).collect { token ->
+                                                sb.append(token)
+                                                _liveTranslation.value = sb.toString()
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                _liveScanHint.value = null
+                                if (mode != VisionMode.TRANSLATE) _liveTranslation.value = null
+                            }
+                        }
+                    } finally {
+                        liveScanning.set(false)
+                    }
+                }
+            }
+        }
+    }
+
+    fun stopLiveScan() {
+        cameraController.onLiveFrame = null
+        _liveScanHint.value = null
+        _liveTranslation.value = null
+    }
+
+    fun setZoom(ratio: Float) {
+        cameraController.setZoomRatio(ratio)
+    }
 
     fun selectMode(mode: VisionMode) {
         contextManager.setMode(mode)
     }
 
-    /**
-     * Captures a frame from CameraX, runs on-device ML Kit detection, and initiates Vision AI analysis.
-     */
     fun captureAndAnalyze(onSuccess: () -> Unit) {
         if (state.value.isAnalyzing) return
         viewModelScope.launch {
@@ -64,9 +142,6 @@ class VisionViewModel(
         }
     }
 
-    /**
-     * Processes an image chosen via Android SAF Photo Picker.
-     */
     fun onGalleryImageSelected(uri: Uri, onSuccess: () -> Unit) {
         viewModelScope.launch {
             try {
@@ -92,19 +167,16 @@ class VisionViewModel(
         contextManager.setVisualContext(bitmap)
         contextManager.setSummary("Running on-device ML Kit analysis...")
 
-        // 1. ML Kit OCR
         try {
             val ocr = textRecognitionService.recognizeText(bitmap)
             contextManager.updateOcr(ocr)
 
-            // 2. Language ID if text is present
             if (ocr.fullText.isNotBlank()) {
                 val lang = translationService.identifyLanguage(ocr.fullText)
                 contextManager.updateLanguage(translationService.getLanguageDisplayName(lang))
             }
         } catch (_: Exception) {}
 
-        // 3. ML Kit Barcode
         try {
             val barcodes = barcodeScanner.scanBarcodes(bitmap)
             contextManager.updateBarcodes(barcodes)
@@ -119,9 +191,6 @@ class VisionViewModel(
         contextManager.setSummary(summary)
     }
 
-    /**
-     * Sends initial prompt to Vision AI and streams response into the VQA conversation thread.
-     */
     fun startAiAnalysis() {
         val currentState = state.value
         val base64 = currentState.base64Jpeg ?: return
@@ -129,7 +198,8 @@ class VisionViewModel(
             mode = currentState.mode,
             ocrText = currentState.ocrResult?.fullText,
             barcodeText = currentState.detectedBarcodes.firstOrNull()?.displayValue,
-            detectedLanguage = currentState.identifiedLanguage
+            detectedLanguage = currentState.identifiedLanguage,
+            targetLanguage = _translateTargetLang.value
         )
 
         val streamId = UUID.randomUUID().toString()
@@ -153,9 +223,6 @@ class VisionViewModel(
         }
     }
 
-    /**
-     * Handles follow-up conversational question about the locked image context.
-     */
     fun askFollowUp(question: String) {
         val q = question.trim()
         if (q.isBlank() || state.value.isAnalyzing) return
@@ -190,9 +257,6 @@ class VisionViewModel(
         }
     }
 
-    /**
-     * Copies extracted OCR text to the system clipboard.
-     */
     fun copyOcrToClipboard(): Boolean {
         val text = state.value.ocrResult?.fullText
         if (text.isNullOrBlank()) return false

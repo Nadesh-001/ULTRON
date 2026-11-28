@@ -64,13 +64,13 @@ class DeviceController(private val knobs: DeviceKnobs) {
         Log.w(TAG, "$action refused: ${e.message}")
         DeviceActionResult(
             DeviceActionResult.Mode.NEEDS_PERMISSION, null,
-            Say(russian)("Android не разрешил это изменение", "Android refused that change")
+            "Android refused that change"
         )
     } catch (e: Exception) {
         Log.e(TAG, "$action failed: ${e.message}")
         DeviceActionResult(
             DeviceActionResult.Mode.FAILED, null,
-            Say(russian)("Не получилось изменить настройку", "Couldn't change that setting")
+            "Couldn't change that setting"
         )
     }
 

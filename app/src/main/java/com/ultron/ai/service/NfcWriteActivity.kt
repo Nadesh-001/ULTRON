@@ -53,7 +53,7 @@ class NfcWriteActivity : ComponentActivity() {
     }
 
     private val tags: AndroidNfcTags by inject()
-    private val status = mutableStateOf("Поднесите NFC-метку к задней панели телефона")
+    private val status = mutableStateOf("Hold an NFC tag against the back of your phone")
     private val state = mutableStateOf(State.WAITING)
 
     private enum class State { WAITING, DONE, FAILED }
@@ -71,7 +71,7 @@ class NfcWriteActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        HudPanel("NFC-метка · режим $modeName") {
+                        HudPanel("NFC Tag · $modeName Mode") {
                             StatusDot(
                                 when (state.value) {
                                     State.FAILED -> ErrorColor
@@ -85,7 +85,7 @@ class NfcWriteActivity : ComponentActivity() {
                                 color = OnBackground,
                                 textAlign = TextAlign.Start
                             )
-                            HudOutlinedButton(onClick = { finish() }) { Text("Закрыть") }
+                            HudOutlinedButton(onClick = { finish() }) { Text("Close") }
                         }
                     }
                 }
@@ -95,7 +95,7 @@ class NfcWriteActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val adapter = NfcAdapter.getDefaultAdapter(this) ?: return fail("В этом телефоне нет NFC")
+        val adapter = NfcAdapter.getDefaultAdapter(this) ?: return fail("This device does not have NFC")
         adapter.enableReaderMode(
             this, ::write,
             NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or NfcAdapter.FLAG_READER_NFC_F or
@@ -121,12 +121,12 @@ class NfcWriteActivity : ComponentActivity() {
             val error = withContext(Dispatchers.IO) { runCatching { put(tag, message) }.exceptionOrNull() }
             if (error == null) {
                 state.value = State.DONE
-                status.value = "Готово. Касание этой метки включает и выключает режим $modeName."
+                status.value = "Done. Tapping this tag toggles $modeName mode."
                 delay(CLOSE_AFTER_MS)
                 finish()
             } else {
                 Log.w(TAG, "Write failed: ${error.message}")
-                fail("Не получилось записать: ${error.message ?: "метка не поддерживается"}. Попробуйте ещё раз.")
+                fail("Write failed: ${error.message ?: "unsupported tag"}. Please try again.")
             }
         }
     }
@@ -134,8 +134,8 @@ class NfcWriteActivity : ComponentActivity() {
     private fun put(tag: Tag, message: NdefMessage) {
         Ndef.get(tag)?.use { ndef ->
             ndef.connect()
-            check(ndef.isWritable) { "метка защищена от записи" }
-            check(ndef.maxSize >= message.toByteArray().size) { "на метке мало места" }
+            check(ndef.isWritable) { "tag is write-protected" }
+            check(ndef.maxSize >= message.toByteArray().size) { "not enough space on tag" }
             ndef.writeNdefMessage(message)
             return
         }
@@ -144,7 +144,7 @@ class NfcWriteActivity : ComponentActivity() {
             blank.format(message)
             return
         }
-        error("метка не поддерживает NDEF")
+        error("tag does not support NDEF")
     }
 
     private fun fail(text: String) {

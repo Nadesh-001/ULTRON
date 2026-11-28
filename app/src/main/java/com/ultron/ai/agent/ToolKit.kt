@@ -44,10 +44,10 @@ object ToolKit {
             )
         ),
         MEDIA(
-            setOf("play", "media"),
+            setOf("play", "play_podcast", "media"),
             listOf(
                 "spotify", "youtube", "music", "song", "track", "album", "playlist", "play",
-                "pause", "skip", "next", "previous", "resume", "stop", "paatu", "paata"
+                "podcast", "episode", "radio", "pause", "skip", "next", "previous", "resume", "stop", "paatu", "paata"
             )
         ),
         PHONE(
@@ -67,11 +67,12 @@ object ToolKit {
             )
         ),
         INFO(
-            setOf("weather", "find_nearby", "briefing", "search_public_apis", "read_screen"),
+            setOf("weather", "traffic", "sports_scores", "news", "translate", "find_nearby", "briefing", "search_public_apis", "read_screen"),
             listOf(
-                "weather", "rain", "temperature", "forecast", "climate", "nearby", "nearest",
-                "briefing", "missed", "news", "mazhai", "api", "apis", "public-api", "endpoint",
-                "screen", "page", "visible"
+                "weather", "rain", "temperature", "forecast", "climate", "traffic", "commute", "route",
+                "sports", "score", "scores", "match", "game", "standings", "news", "headlines",
+                "translate", "translation", "nearby", "nearest", "briefing", "missed", "mazhai",
+                "api", "apis", "public-api", "endpoint", "screen", "page", "visible"
             )
         ),
         MODES(

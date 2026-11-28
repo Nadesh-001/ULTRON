@@ -32,11 +32,7 @@ class ProactiveBriefService(
     suspend fun whatDidIMiss(russian: Boolean): String = withContext(Dispatchers.IO) {
         if (!ULTRONNotificationListener.isEnabled(context)) {
             ULTRONNotificationListener.openSettings(context)
-            return@withContext if (russian) {
-                "Мне нужен доступ к уведомлениям — открыл настройки."
-            } else {
-                "I need notification access — I've opened the setting."
-            }
+            return@withContext "I need notification access — I've opened the setting."
         }
 
         val since = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
@@ -83,7 +79,7 @@ class ProactiveBriefService(
             .map { event ->
                 val cal = Calendar.getInstance().apply { timeInMillis = event.startMillis }
                 BriefComposer.AgendaItem(
-                    title = event.title.ifBlank { "событие" },
+                    title = event.title.ifBlank { "event" },
                     timeLabel = BriefComposer.timeLabel(
                         cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)
                     )

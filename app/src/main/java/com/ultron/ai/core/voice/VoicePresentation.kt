@@ -33,19 +33,19 @@ object VoicePresentation {
     /** The unlocked phone: the floating panel, the in-app layer, the lock panel once unlocked. */
     fun open(p: VoicePanel): PanelView = when (p.phase) {
         VoicePhase.GREETING -> PanelView(
-            "Пятница", PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, p.answer?.ifBlank { null } ?: "Пятница здесь"
+            "ULTRON", PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, p.answer?.ifBlank { null } ?: "ULTRON ready"
         )
         VoicePhase.LISTENING -> PanelView(
-            "Слушаю", PanelView.Tone.CYAN, PanelView.Mood.LISTENING, if (p.hearing) "Слышу вас…" else null
+            "Listening", PanelView.Tone.CYAN, PanelView.Mood.LISTENING, if (p.hearing) "Hearing you…" else null
         )
         VoicePhase.PROCESSING -> when {
-            !p.answer.isNullOrBlank() -> PanelView("Думаю", PanelView.Tone.AMBER, PanelView.Mood.THINKING, p.answer)
-            p.heard.isNullOrBlank() -> PanelView("Распознаю", PanelView.Tone.AMBER, PanelView.Mood.THINKING, null)
-            else -> PanelView("Думаю", PanelView.Tone.AMBER, PanelView.Mood.THINKING, "«${p.heard}»")
+            !p.answer.isNullOrBlank() -> PanelView("Thinking", PanelView.Tone.AMBER, PanelView.Mood.THINKING, p.answer)
+            p.heard.isNullOrBlank() -> PanelView("Recognizing", PanelView.Tone.AMBER, PanelView.Mood.THINKING, null)
+            else -> PanelView("Thinking", PanelView.Tone.AMBER, PanelView.Mood.THINKING, "\"${p.heard}\"")
         }
         VoicePhase.SPEAKING -> PanelView(speaker(p), PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, p.answer)
         VoicePhase.RESULT -> PanelView(speaker(p), PanelView.Tone.MUTED, PanelView.Mood.IDLE, p.answer)
-        VoicePhase.ERROR -> PanelView("Не получилось", PanelView.Tone.ERROR, PanelView.Mood.IDLE, p.answer)
+        VoicePhase.ERROR -> PanelView("Failed", PanelView.Tone.ERROR, PanelView.Mood.IDLE, p.answer)
     }
 
     /**
@@ -58,24 +58,24 @@ object VoicePresentation {
         // Says that something is hidden, never what.
         val hint = if (withheld) HIDDEN else null
         return when (p.phase) {
-            VoicePhase.GREETING -> PanelView("Пятница здесь", PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, null)
-            VoicePhase.LISTENING -> PanelView("Слушаю", PanelView.Tone.CYAN, PanelView.Mood.LISTENING, null)
+            VoicePhase.GREETING -> PanelView("ULTRON ready", PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, null)
+            VoicePhase.LISTENING -> PanelView("Listening", PanelView.Tone.CYAN, PanelView.Mood.LISTENING, null)
             VoicePhase.PROCESSING ->
-                PanelView("Обрабатываю запрос", PanelView.Tone.AMBER, PanelView.Mood.THINKING, null)
+                PanelView("Processing request", PanelView.Tone.AMBER, PanelView.Mood.THINKING, null)
             VoicePhase.SPEAKING ->
-                PanelView("Отвечаю", PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, hint, canReveal = withheld)
+                PanelView("Speaking", PanelView.Tone.CYAN, PanelView.Mood.SPEAKING, hint, canReveal = withheld)
             VoicePhase.RESULT ->
-                PanelView("Ответ готов", PanelView.Tone.MUTED, PanelView.Mood.IDLE, hint, canReveal = withheld)
+                PanelView("Response ready", PanelView.Tone.MUTED, PanelView.Mood.IDLE, hint, canReveal = withheld)
             VoicePhase.ERROR -> PanelView(
-                "Не получилось", PanelView.Tone.ERROR, PanelView.Mood.IDLE, hint, canReveal = withheld
+                "Failed", PanelView.Tone.ERROR, PanelView.Mood.IDLE, hint, canReveal = withheld
             )
         }
     }
 
     /** The only text a locked panel shows besides its stage. */
-    const val HIDDEN = "Текст скрыт, пока телефон заблокирован"
+    const val HIDDEN = "Text hidden while phone is locked"
 
-    private fun speaker(p: VoicePanel): String = p.source?.let { "Пятница · $it" } ?: "Пятница"
+    private fun speaker(p: VoicePanel): String = p.source?.let { "ULTRON · $it" } ?: "ULTRON"
 }
 
 /**

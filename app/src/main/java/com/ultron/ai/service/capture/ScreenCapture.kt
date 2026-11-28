@@ -53,7 +53,7 @@ class ScreenCapture(private val context: Context) {
         try {
             ScreenCaptureService.start(context, id, resultCode, data)
             return withTimeoutOrNull(TOTAL_TIMEOUT_MS) { result.await() }
-                ?: Result.Failed("Экран не удалось снять: время вышло")
+                ?: Result.Failed("Screen capture timed out")
         } finally {
             pending.remove(id)
             // A no-op when the service already finished this capture.

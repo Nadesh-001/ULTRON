@@ -174,11 +174,45 @@ object AgentTools {
         },
         tool(
             "play",
-            "Find and play a song, artist, album, playlist or video. ULTRON picks the app the user uses unless one is named."
+            "Find and play a song, artist, album, playlist, podcast, news audio, or video. ULTRON picks the app the user uses unless one is named."
         ) {
-            string("query", "what to play, e.g. 'Imagine Dragons Believer'", required = true)
+            string("query", "what to play, e.g. 'Imagine Dragons Believer' or 'tech news podcast'", required = true)
             enum("kind", setOf("music", "video"), required = true)
             string("app", "app named by the user, e.g. Spotify, YouTube")
+        },
+        tool(
+            "play_podcast",
+            "Find and play a podcast, episode, or audio news briefing."
+        ) {
+            string("query", "podcast name, topic, or news show", required = true)
+            string("app", "optional app name, e.g. Spotify, YouTube, Pocket Casts")
+        },
+        tool(
+            "traffic",
+            "Get live road traffic, congestion, and estimated travel time to a destination."
+        ) {
+            string("destination", "destination address, place, or city", required = true)
+            string("origin", "optional starting location")
+        },
+        tool(
+            "sports_scores",
+            "Get live sports scores, match results, standings, or upcoming fixtures."
+        ) {
+            string("query", "team, match, or league, e.g. 'Arsenal vs Chelsea' or 'NBA scores'", required = true)
+        },
+        tool(
+            "news",
+            "Get the latest news headlines or breaking news on a topic or region."
+        ) {
+            string("topic", "optional topic or region, e.g. 'technology', 'world', 'India'")
+        },
+        tool(
+            "translate",
+            "Translate text or a phrase into a target language."
+        ) {
+            string("text", "text to translate", required = true)
+            string("target_language", "target language, e.g. 'Spanish', 'French', 'Tamil', 'Hindi'", required = true)
+            string("source_language", "optional source language")
         },
         tool("media", "Pause, resume, skip or stop what is already playing.") {
             enum("action", mediaActions.keys, required = true)
@@ -285,6 +319,32 @@ object AgentTools {
             "play" -> command(
                 CommandResult.PlayMedia(a.string("query"), a.choice("kind", mediaKinds), a.optString("app"))
             )
+            "play_podcast" -> command(
+                CommandResult.PlayMedia(a.string("query"), com.ultron.ai.domain.model.MediaKind.MUSIC, a.optString("app"))
+            )
+            "traffic" -> {
+                val dest = a.string("destination")
+                val orig = a.optString("origin")
+                val q = if (orig != null) "current live traffic and travel time from $orig to $dest"
+                else "current live traffic conditions and travel time to $dest"
+                command(CommandResult.LookUp(q))
+            }
+            "sports_scores" -> command(
+                CommandResult.LookUp("latest live sports scores and match results for ${a.string("query")}")
+            )
+            "news" -> {
+                val topic = a.optString("topic")
+                val q = if (topic != null) "latest breaking news headlines about $topic"
+                else "latest breaking world news headlines today"
+                command(CommandResult.LookUp(q))
+            }
+            "translate" -> {
+                val text = a.string("text")
+                val target = a.string("target_language")
+                val src = a.optString("source_language")
+                val fromPart = if (src != null) " from $src" else ""
+                Call.Answer("Translate$fromPart to $target: $text")
+            }
             "create_event" -> command(CommandResult.CreateEvent(a.string("title"), a.dateTime("start").toString()))
             "move_event" -> command(CommandResult.RescheduleEvent(a.optString("title"), a.dateTime("start").toString()))
             "create_note" -> command(CommandResult.CreateNote(a.string("text")))

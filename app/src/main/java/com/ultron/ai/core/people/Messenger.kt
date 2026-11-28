@@ -101,7 +101,6 @@ class PeopleDirectory(
             result.candidates.joinToString(" or ") { it.name }
                 .let { "Which one: $it?" }
         !hasPermission -> "I need access to your contacts"
-        russian -> "Не нашла «$target» в контактах"
         else -> "No contact called \"$target\""
     }
 }
@@ -227,11 +226,8 @@ class Messenger(
         val why = ChannelChooser.explain(choice, russian).let { if (it.isBlank()) "" else " ($it)" }
         val via = choice.channel.label
         return when {
-            text == null && russian -> "Открыла $via с «${person.name}»$why."
             text == null -> "Opened $via with ${person.name}$why."
-            !pasted && russian -> "Открыла чат с «${person.name}» в $via$why. Текст скопирован — вставьте и отправьте."
             !pasted -> "Opened the ${person.name} chat in $via$why. The text is copied — paste and send."
-            russian -> "Сообщение для «${person.name}» готово в $via$why — нажмите «Отправить»."
             else -> "The message to ${person.name} is ready in $via$why — tap Send."
         }
     }

@@ -98,7 +98,7 @@ object EventPhrases {
         return when {
             chargerOff.containsMatchIn(t) -> Triple(Trigger.CHARGER, "", false)
             chargerOn.containsMatchIn(t) -> Triple(Trigger.CHARGER, "", true)
-            home.containsMatchIn(t) -> Triple(Trigger.WIFI, "дом", true)
+            home.containsMatchIn(t) -> Triple(Trigger.WIFI, "home", true)
             connected != null -> Triple(kindOf(connected), cleanTarget(connected), true)
             disconnected != null -> Triple(kindOf(disconnected), cleanTarget(disconnected), false)
             else -> null

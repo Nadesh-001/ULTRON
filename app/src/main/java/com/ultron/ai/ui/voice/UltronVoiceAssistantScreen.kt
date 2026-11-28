@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -24,24 +23,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Radar
-import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,24 +48,32 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.androidx.compose.koinViewModel
-import com.ultron.ai.ui.theme.BackgroundDark
-import com.ultron.ai.ui.theme.CrimsonRed
+import com.ultron.ai.core.voice.VoicePhase
+import com.ultron.ai.ui.components.UltronBottomNavDock
+import com.ultron.ai.ui.components.UltronNavTab
 import com.ultron.ai.ui.theme.LocalReduceMotion
 import com.ultron.ai.ui.theme.OnBackground
-import com.ultron.ai.ui.theme.OnPrimary
 import com.ultron.ai.ui.theme.OnSurfaceMuted
 import com.ultron.ai.ui.theme.OutlineDim
 import com.ultron.ai.ui.theme.OutlineVariant
-import com.ultron.ai.ui.theme.SurfaceContainerLow
-import com.ultron.ai.ui.theme.SurfaceDark
-import com.ultron.ai.ui.theme.UltronRed
+import com.ultron.ai.ui.theme.SurfaceContainer
+import com.ultron.ai.ui.theme.SurfaceContainerHigh
+import com.ultron.ai.ui.theme.SurfaceLow
+import com.ultron.ai.ui.theme.agentAccentColor
+import com.ultron.ai.ui.theme.agentAccentGhost
+import com.ultron.ai.ui.theme.agentAccentState
+import org.koin.androidx.compose.koinViewModel
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -91,13 +93,13 @@ enum class VoiceState(
         freq = "48.0 KHZ // LIVE",
         response = "\"At your service. All systems operational.\"",
         icon = Icons.Filled.Mic,
-        hint = "TAP TO MUTE VOICE ENGINE"
+        hint = "TAP ORB TO SPEAK"
     ),
     PROCESSING(
         label = "PROCESSING",
         badge = "PROCESSING STATE",
         freq = "NEURAL SYNC // 14MS",
-        response = "Analyzing acoustic directive and routing telemetry...",
+        response = "Analyzing directive and routing telemetry...",
         icon = Icons.Filled.Memory,
         hint = "SYNTHESIZING RESPONSE..."
     ),
@@ -107,12 +109,14 @@ enum class VoiceState(
         freq = "VOCAL OUT // ACTIVE",
         response = "\"At your service. All systems operational.\"",
         icon = Icons.Filled.VolumeUp,
-        hint = "ULTRON TRANSMITTING"
+        hint = "TAP ORB TO INTERRUPT"
     )
 }
 
 /**
- * Cinematic dark-metallic ULTRON AI Voice Assistant Screen in pure Kotlin Jetpack Compose.
+ * Immersive full-screen ULTRON Voice UI.
+ * Includes Subagent selector (ULTRON / JARVIS / FRIDAY / EDITH), Extinction Core orb,
+ * acoustic waveform, Voice Calibration shortcut, and shared UltronBottomNavDock.
  */
 @Composable
 fun UltronVoiceAssistantScreen(
@@ -125,7 +129,7 @@ fun UltronVoiceAssistantScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentState = uiState.voiceState
-    val userTranscript = uiState.transcript
+    val accent = agentAccentColor(uiState.activeAgent)
     val reduceMotion = LocalReduceMotion.current
 
     var hasAudioPermission by remember {
@@ -138,92 +142,113 @@ fun UltronVoiceAssistantScreen(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasAudioPermission = granted
-        if (granted) {
-            viewModel.onMicToggle()
-        }
+        if (granted) viewModel.onMicToggle()
     }
 
-    Column(
+    val voicePhase = when (currentState) {
+        VoiceState.LISTENING -> VoicePhase.LISTENING
+        VoiceState.PROCESSING -> VoicePhase.PROCESSING
+        VoiceState.SPEAKING -> VoicePhase.SPEAKING
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-        verticalArrangement = Arrangement.SpaceBetween
+            .background(SurfaceLow)
     ) {
-        // --- 1. Top HUD Bar ---
-        Row(
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        accent.copy(alpha = 0.09f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width / 2f, size.height * 0.40f),
+                    radius = size.width * 0.65f
+                ),
+                radius = size.width * 0.65f,
+                center = Offset(size.width / 2f, size.height * 0.40f)
+            )
+        }
+
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(SurfaceContainerLow)
-                .border(width = 1.dp, color = OutlineVariant)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .imePadding(),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
+            // ── Top status strip + Voice Calibration shortcut ─────────────
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(accent)
+                    )
+                    Text(
+                        text = "${uiState.activeAgent} VOICE",
+                        color = OnBackground,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                }
+
+                Row(
                     modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(UltronRed)
-                )
-                Text(
-                    text = "ULTRON // OS 4.2",
-                    color = OnBackground,
-                    style = MaterialTheme.typography.labelLarge
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = "SYNC 99.8%",
-                    color = OnSurfaceMuted,
-                    style = MaterialTheme.typography.labelMedium
-                )
-                IconButton(
-                    onClick = onOpenSettings,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, CircleShape)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(SurfaceContainer)
+                        .border(1.dp, OutlineDim, RoundedCornerShape(999.dp))
+                        .clickable(onClick = onOpenSettings)
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Tune,
-                        contentDescription = "Audio settings",
-                        tint = OnSurfaceMuted,
-                        modifier = Modifier.size(16.dp)
+                        contentDescription = "Voice Calibration",
+                        tint = accent,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = "CALIBRATE",
+                        color = OnBackground,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
                     )
                 }
             }
-        }
 
-        // --- 2. Main Content Body ---
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // State Header & Mode Selector Pills
+            // ── Subagent selector + live routing status ───────────────────
             Column(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                AgentPicker(
+                    selectedAgent = uiState.activeAgent,
+                    onSelectAgent = viewModel::onSelectAgent
+                )
+
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(SurfaceContainer)
+                        .border(1.dp, agentAccentState(accent), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -231,305 +256,242 @@ fun UltronVoiceAssistantScreen(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(UltronRed)
+                            .background(accent)
                     )
                     Text(
-                        text = currentState.badge,
+                        text = "${currentState.badge} // ${uiState.subagentStatus}",
                         color = OnBackground,
-                        style = MaterialTheme.typography.labelSmall
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
                     )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    VoiceState.entries.forEach { state ->
-                        val isSelected = currentState == state
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) UltronRed else Color.Transparent)
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = state.label,
-                                color = if (isSelected) OnPrimary else OnSurfaceMuted,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-                    }
                 }
             }
 
-            // Real-Time Acoustic Matrix Waveform
-            VoiceAcousticWaveform(
-                state = currentState,
+            // ── Central Extinction Core orb ───────────────────────────────
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                VoiceOrb(
+                    phase = voicePhase,
+                    agentName = uiState.activeAgent,
+                    accent = accent,
+                    reticleSpeedMultiplier = uiState.reticleSpeedMultiplier,
+                    reduceMotion = reduceMotion,
+                    onClick = {
+                        if (hasAudioPermission) viewModel.onMicToggle()
+                        else micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                )
+            }
+
+            // ── Waveform ──────────────────────────────────────────────────
+            VoiceAcousticWaveform(
+                state = currentState,
+                accent = accent,
+                reduceMotion = reduceMotion,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceDark)
-                    .border(1.dp, OutlineDim, RoundedCornerShape(12.dp))
-                    .padding(16.dp)
+                    .background(SurfaceContainer)
+                    .border(1.dp, OutlineVariant, RoundedCornerShape(12.dp))
+                    .padding(14.dp)
             )
 
-            // Live Transcription & AI Response Cards
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // User Live Transcript
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceDark)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = "USER // LIVE TRANSCRIPT",
-                            color = OnSurfaceMuted,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                        Text(
-                            text = "00:02.4",
-                            color = OnSurfaceMuted,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                    Text(
-                        text = userTranscript,
-                        color = OnBackground,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
+            Spacer(Modifier.height(10.dp))
 
-                // Ultron Neural Response
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(SurfaceDark)
-                        .border(1.dp, UltronRed, RoundedCornerShape(8.dp))
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(UltronRed)
-                            )
-                            Text(
-                                text = "ULTRON // NEURAL RESPONSE",
-                                color = UltronRed,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                        Text(
-                            text = "CONFIDENCE 99.9%",
-                            color = OnSurfaceMuted,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                    Text(
-                        text = uiState.response,
-                        color = OnBackground,
-                        style = MaterialTheme.typography.headlineLarge
-                    )
-                }
-            }
-
-            // Animated Microphone Action Trigger with Kinetic Energy Rings
+            // ── Transcript + response ─────────────────────────────────────
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier.size(96.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Kinetic Ripple Rings (Phase 4: reduced motion fallback)
-                    if (reduceMotion) {
-                        Box(
-                            modifier = Modifier
-                                .size(76.dp)
-                                .clip(CircleShape)
-                                .border(1.5.dp, UltronRed.copy(alpha = 0.3f), CircleShape)
-                        )
-                    } else {
-                        val infiniteTransition = rememberInfiniteTransition(label = "mic_ripple")
-                        val rippleScale by infiniteTransition.animateFloat(
-                            initialValue = 0.95f,
-                            targetValue = 1.5f,
-                            animationSpec = infiniteRepeatable(
-                                animation = tween(1800, easing = FastOutSlowInEasing),
-                                repeatMode = RepeatMode.Restart
-                            ),
-                            label = "ripple"
-                        )
-                        val rippleAlpha by infiniteTransition.animateFloat(
-                            initialValue = 0.7f,
-                            targetValue = 0f,
-                            animationSpec = infiniteRepeatable(
-                                animation = tween(1800, easing = FastOutSlowInEasing),
-                                repeatMode = RepeatMode.Restart
-                            ),
-                            label = "ripple_alpha"
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .size(76.dp * rippleScale)
-                                .clip(CircleShape)
-                                .border(1.5.dp, UltronRed.copy(alpha = rippleAlpha), CircleShape)
-                        )
-                    }
-
-                    // Main Central Mic Button
-                    Box(
+                if (uiState.transcript.isNotBlank()) {
+                    Column(
                         modifier = Modifier
-                            .size(76.dp)
-                            .clip(CircleShape)
-                            .background(UltronRed)
-                            .border(2.dp, OnBackground, CircleShape)
-                            .clickable {
-                                if (hasAudioPermission) {
-                                    viewModel.onMicToggle()
-                                } else {
-                                    micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                }
-                            },
-                        contentAlignment = Alignment.Center
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(SurfaceContainer)
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Icon(
-                            imageVector = currentState.icon,
-                            contentDescription = "Toggle microphone",
-                            tint = OnPrimary,
-                            modifier = Modifier.size(36.dp)
+                        Text(
+                            text = "YOU",
+                            color = OnSurfaceMuted,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.5.sp
+                        )
+                        Text(
+                            text = uiState.transcript,
+                            color = OnBackground,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp
                         )
                     }
                 }
-                Text(
-                    text = when {
-                        !hasAudioPermission -> "TAP TO GRANT MICROPHONE ACCESS"
-                        uiState.isRecording -> "RECORDING... TAP TO SEND"
-                        else -> currentState.hint
-                    },
-                    color = OnSurfaceMuted,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-        }
 
-        // --- 3. Shared Bottom Navigation Dock ---
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(SurfaceContainerLow)
-                .border(width = 1.dp, color = OutlineVariant)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Core
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onNavigateToHome() }
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Radar,
-                    contentDescription = "Core",
-                    tint = OnSurfaceMuted,
-                    modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    text = "CORE",
-                    color = OnSurfaceMuted,
-                    style = MaterialTheme.typography.labelMedium
-                )
+                if (uiState.response.isNotBlank()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(agentAccentGhost(accent))
+                            .border(1.dp, agentAccentState(accent), RoundedCornerShape(12.dp))
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = uiState.activeAgent,
+                            color = accent,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.5.sp
+                        )
+                        Text(
+                            text = uiState.response,
+                            color = OnBackground,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp
+                        )
+                    }
+                }
             }
 
-            // Voice (Active)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            // ── Hint text ─────────────────────────────────────────────────
+            Text(
+                text = when {
+                    !hasAudioPermission -> "TAP ORB TO GRANT MICROPHONE ACCESS"
+                    uiState.isRecording -> "RECORDING — TAP ORB TO SEND"
+                    else -> currentState.hint
+                },
+                color = OnSurfaceMuted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.GraphicEq,
-                    contentDescription = "Voice",
-                    tint = UltronRed,
-                    modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    text = "VOICE",
-                    color = UltronRed,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            )
 
-            // Chat
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onNavigateToChat() }
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Terminal,
-                    contentDescription = "Chat",
-                    tint = OnSurfaceMuted,
-                    modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    text = "CHAT",
-                    color = OnSurfaceMuted,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
+            // ── Bottom nav (shared, no duplicate) ─────────────────────────
+            UltronBottomNavDock(
+                currentTab = UltronNavTab.VOICE,
+                onNavigateToHome = onNavigateToHome,
+                onNavigateToVoice = {},
+                onNavigateToChat = onNavigateToChat,
+                onNavigateToSettings = onOpenSettings
+            )
         }
     }
 }
 
-/**
- * Procedurally animated multi-band audio waveform visualizer for ULTRON AI.
- */
+@Composable
+private fun VoiceOrb(
+    phase: VoicePhase,
+    agentName: String,
+    accent: Color,
+    reticleSpeedMultiplier: Float,
+    reduceMotion: Boolean,
+    onClick: () -> Unit
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "orb")
+    val ripple1 by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.55f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "r1"
+    )
+    val ripple1Alpha by infiniteTransition.animateFloat(
+        initialValue = 0.5f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "r1a"
+    )
+    val ripple2 by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2800, 400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "r2"
+    )
+    val ripple2Alpha by infiniteTransition.animateFloat(
+        initialValue = 0.3f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2800, 400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "r2a"
+    )
+
+    val orbSize = 116.dp
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(210.dp)
+    ) {
+        if (!reduceMotion) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val base = orbSize.toPx() / 2f
+
+                drawCircle(
+                    color = accent.copy(alpha = ripple1Alpha),
+                    radius = base * ripple1,
+                    center = Offset(cx, cy),
+                    style = Stroke(width = 1.5.dp.toPx())
+                )
+                drawCircle(
+                    color = accent.copy(alpha = ripple2Alpha),
+                    radius = base * ripple2,
+                    center = Offset(cx, cy),
+                    style = Stroke(width = 1.dp.toPx())
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .size(orbSize)
+                .clip(CircleShape)
+                .background(SurfaceContainerHigh)
+                .border(1.5.dp, agentAccentState(accent), CircleShape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            UltronExtinctionCore(
+                modifier = Modifier.size(96.dp),
+                phase = phase,
+                agentName = agentName,
+                reticleSpeedMultiplier = reticleSpeedMultiplier
+            )
+        }
+    }
+}
+
 @Composable
 private fun VoiceAcousticWaveform(
     state: VoiceState,
+    accent: Color,
+    reduceMotion: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val reduceMotion = LocalReduceMotion.current
-
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -541,90 +503,63 @@ private fun VoiceAcousticWaveform(
             Text(
                 text = "ACOUSTIC MATRIX",
                 color = OnSurfaceMuted,
-                style = MaterialTheme.typography.labelSmall
+                fontSize = 9.sp,
+                letterSpacing = 1.5.sp
             )
             Text(
                 text = state.freq,
-                color = UltronRed,
-                style = MaterialTheme.typography.labelSmall
+                color = accent,
+                fontSize = 9.sp,
+                letterSpacing = 1.sp
             )
         }
 
         if (reduceMotion) {
-            // Static centered bar under reduced motion
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-            ) {
-                val bars = 36
-                val barWidth = 4.dp.toPx()
-                val totalWidth = size.width
-                val gap = (totalWidth - bars * barWidth) / (bars - 1)
-                val centerY = size.height / 2f
-                val staticAmp = 12f
-
+            Canvas(modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                val bars = 40
+                val bw = 3.dp.toPx()
+                val gap = (size.width - bars * bw) / (bars - 1)
+                val cy = size.height / 2f
                 for (i in 0 until bars) {
-                    val x = i * (barWidth + gap)
-                    val y = centerY - staticAmp
-                    val color = if (i % 3 == 0) UltronRed else CrimsonRed
-
+                    val x = i * (bw + gap)
                     drawRoundRect(
-                        color = color,
-                        topLeft = Offset(x, y),
-                        size = Size(barWidth, staticAmp * 2),
-                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                        color = if (i % 3 == 0) accent else accent.copy(alpha = 0.45f),
+                        topLeft = Offset(x, cy - 10f),
+                        size = Size(bw, 20f),
+                        cornerRadius = CornerRadius(2.dp.toPx())
                     )
                 }
             }
         } else {
-            val infiniteTransition = rememberInfiniteTransition(label = "waveform")
-            val phase by infiniteTransition.animateFloat(
+            val it = rememberInfiniteTransition(label = "wf")
+            val phase by it.animateFloat(
                 initialValue = 0f,
                 targetValue = 2 * PI.toFloat(),
                 animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 1400, easing = LinearEasing),
+                    animation = tween(1200, easing = LinearEasing),
                     repeatMode = RepeatMode.Restart
                 ),
                 label = "phase"
             )
-
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-            ) {
-                val bars = 36
-                val barWidth = 4.dp.toPx()
-                val totalWidth = size.width
-                val gap = (totalWidth - bars * barWidth) / (bars - 1)
-                val centerY = size.height / 2f
-
+            Canvas(modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                val bars = 40
+                val bw = 3.dp.toPx()
+                val gap = (size.width - bars * bw) / (bars - 1)
+                val cy = size.height / 2f
                 for (i in 0 until bars) {
-                    val norm = i.toFloat() / (bars - 1).toFloat()
+                    val norm = i.toFloat() / (bars - 1)
                     val envelope = sin(norm * PI.toFloat())
-
                     val amp = when (state) {
-                        VoiceState.LISTENING -> {
-                            (12f + abs(sin(phase + i * 0.45f)) * 28f) * envelope
-                        }
-                        VoiceState.PROCESSING -> {
-                            (6f + abs(cos(phase * 1.4f + i * 0.7f)) * 16f) * (0.4f + 0.6f * envelope)
-                        }
-                        VoiceState.SPEAKING -> {
-                            (16f + abs(sin(phase * 1.2f + i * 0.35f)) * 34f) * envelope
-                        }
+                        VoiceState.LISTENING -> (10f + abs(sin(phase + i * 0.4f)) * 22f) * envelope
+                        VoiceState.PROCESSING -> (5f + abs(cos(phase * 1.3f + i * 0.6f)) * 14f) * (0.4f + 0.6f * envelope)
+                        VoiceState.SPEAKING -> (14f + abs(sin(phase * 1.1f + i * 0.3f)) * 26f) * envelope
                     }
-
-                    val x = i * (barWidth + gap)
-                    val y = centerY - amp
-                    val color = if (i % 3 == 0) UltronRed else CrimsonRed
-
+                    val x = i * (bw + gap)
                     drawRoundRect(
-                        color = color,
-                        topLeft = Offset(x, y),
-                        size = Size(barWidth, amp * 2),
-                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                        color = if (i % 3 == 0) accent else accent.copy(alpha = 0.45f),
+                        topLeft = Offset(x, cy - amp),
+                        size = Size(bw, amp * 2),
+                        cornerRadius = CornerRadius(2.dp.toPx())
                     )
                 }
             }

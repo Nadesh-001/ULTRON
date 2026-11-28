@@ -174,7 +174,7 @@ class VoiceConversation(
         }
         val apiKey = session.apiKey()
         if (apiKey.isBlank()) {
-            io.overlay.error("Не задан ключ Groq — откройте настройки ULTRON", ERROR_MS)
+            io.overlay.error("Groq API key not set — open ULTRON settings", ERROR_MS)
             return
         }
 
@@ -218,15 +218,15 @@ class VoiceConversation(
                 if (outcome is VoiceTurn.Outcome.Stranger) Log.i(TAG, "Follow-up from another voice ignored")
                 // "text?" with no answer heard: it does not wait for a "text" said later.
                 if (commands.dropPending()) {
-                    io.overlay.showResult("Не расслышала ответ — ничего не отправила", NOTICE_MS)
+                    io.overlay.showResult("Didn't catch your answer — nothing sent", NOTICE_MS)
                 } else {
                     io.overlay.dismiss()
                 }
             }
             // On screen only: saying it aloud adds noise to a turn that
             // already went nowhere.
-            VoiceTurn.Next.SAY_NOT_HEARD -> io.overlay.showResult("Не расслышала", NOTICE_MS)
-            VoiceTurn.Next.SAY_NOT_RECOGNISED -> io.overlay.showResult("Не узнала голос", NOTICE_MS)
+            VoiceTurn.Next.SAY_NOT_HEARD -> io.overlay.showResult("Didn't catch that", NOTICE_MS)
+            VoiceTurn.Next.SAY_NOT_RECOGNISED -> io.overlay.showResult("Voice not recognized", NOTICE_MS)
         }
     }
 

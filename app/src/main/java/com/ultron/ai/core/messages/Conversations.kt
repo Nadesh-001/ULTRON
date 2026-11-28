@@ -65,9 +65,7 @@ object Conversations {
 
     /** What is said when the phone rings. */
     fun incomingCall(caller: String, app: String?, russian: Boolean): String = when {
-        app == null && russian -> "Звонит $caller"
         app == null -> "$caller is calling"
-        russian -> "$caller звонит в $app"
         else -> "$caller is calling on $app"
     }
 

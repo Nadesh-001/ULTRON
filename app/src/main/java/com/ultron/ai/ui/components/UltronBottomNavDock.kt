@@ -23,12 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.ultron.ai.ui.theme.OnSurfaceMuted
 import com.ultron.ai.ui.theme.OutlineVariant
 import com.ultron.ai.ui.theme.SurfaceLow
-import com.ultron.ai.ui.theme.ULTRONTypography
 import com.ultron.ai.ui.theme.UltronRed
 
 enum class UltronNavTab {
@@ -39,8 +41,8 @@ enum class UltronNavTab {
 }
 
 /**
- * Persistent bottom navigation dock (v3 layout, UltronRed palette).
- * Active tab renders UltronRed icon + label + 2 dp top indicator line.
+ * Persistent bottom navigation dock — slim, edge-to-edge, shared across all screens.
+ * Active tab: UltronRed icon + label + 2 dp top indicator bar.
  */
 @Composable
 fun UltronBottomNavDock(
@@ -64,34 +66,14 @@ fun UltronBottomNavDock(
                 )
             }
             .navigationBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NavItem(
-            label = "Core",
-            icon = Icons.Outlined.GridView,
-            selected = currentTab == UltronNavTab.CORE,
-            onClick = onNavigateToHome
-        )
-        NavItem(
-            label = "Chat",
-            icon = Icons.Outlined.ChatBubbleOutline,
-            selected = currentTab == UltronNavTab.CHAT,
-            onClick = onNavigateToChat
-        )
-        NavItem(
-            label = "Voice",
-            icon = Icons.Outlined.Mic,
-            selected = currentTab == UltronNavTab.VOICE,
-            onClick = onNavigateToVoice
-        )
-        NavItem(
-            label = "Settings",
-            icon = Icons.Outlined.Settings,
-            selected = currentTab == UltronNavTab.SETTINGS,
-            onClick = onNavigateToSettings
-        )
+        NavItem(label = "Core",     icon = Icons.Outlined.GridView,         selected = currentTab == UltronNavTab.CORE,     onClick = onNavigateToHome)
+        NavItem(label = "Voice",    icon = Icons.Outlined.Mic,              selected = currentTab == UltronNavTab.VOICE,    onClick = onNavigateToVoice)
+        NavItem(label = "Chat",     icon = Icons.Outlined.ChatBubbleOutline, selected = currentTab == UltronNavTab.CHAT,     onClick = onNavigateToChat)
+        NavItem(label = "Settings", icon = Icons.Outlined.Settings,         selected = currentTab == UltronNavTab.SETTINGS, onClick = onNavigateToSettings)
     }
 }
 
@@ -114,13 +96,13 @@ private fun NavItem(
                 if (selected) {
                     drawLine(
                         color = UltronRed,
-                        start = Offset(size.width * 0.2f, 0f),
-                        end = Offset(size.width * 0.8f, 0f),
+                        start = Offset(size.width * 0.25f, 0f),
+                        end = Offset(size.width * 0.75f, 0f),
                         strokeWidth = 2.dp.toPx()
                     )
                 }
             }
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         Icon(
             imageVector = icon,
@@ -130,8 +112,10 @@ private fun NavItem(
         )
         Text(
             text = label,
-            style = ULTRONTypography.labelSmall,
-            color = tint
+            fontSize = 9.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = tint,
+            letterSpacing = 0.8.sp
         )
     }
 }

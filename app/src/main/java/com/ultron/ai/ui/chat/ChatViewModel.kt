@@ -80,6 +80,13 @@ class ChatViewModel(
 
     val clipboardSnippet: StateFlow<ClipboardSnippet?> = SharedContentBus.clipboardSnippet
 
+    private val _liveTranslateTarget = MutableStateFlow<String?>(null)
+    val liveTranslateTarget: StateFlow<String?> = _liveTranslateTarget.asStateFlow()
+
+    fun setLiveTranslateTarget(language: String?) {
+        _liveTranslateTarget.value = language
+    }
+
     /**
      * One request: where it belongs, the history it was asked with, its job
      * and the id of the answer being drawn. Touched on the main thread only.
@@ -238,6 +245,16 @@ class ChatViewModel(
             return
         }
         persist(text, MessageRole.USER)
+        val translateTo = _liveTranslateTarget.value
+        if (translateTo != null) {
+            stream(
+                analyzeContent.analyzeText(
+                    text,
+                    "Translate the following into $translateTo naturally and accurately. Output the translation directly:"
+                )
+            )
+            return
+        }
         if (command is CommandResult.ChatMessage) {
             reply(command.text)
             return

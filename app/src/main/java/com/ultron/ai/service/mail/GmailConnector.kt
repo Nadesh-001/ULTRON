@@ -64,11 +64,11 @@ class GmailConnector(
         val text = e.message.orEmpty()
         return when {
             text.contains("has not been used") || text.contains("is disabled") ->
-                "Вход прошёл, но в Google Cloud не включён Gmail API " +
+                "Signed in, but Gmail API is not enabled in Google Cloud " +
                     "(APIs & Services → Library → Gmail API → Enable)"
             e is GmailApi.HttpError && e.code == HTTP_FORBIDDEN ->
-                "Gmail запретил доступ (403). Проверьте, что при входе вы разрешили доступ к почте"
-            else -> "Gmail не ответил: $text"
+                "Gmail denied access (403). Make sure you granted mail permissions on sign-in"
+            else -> "Gmail did not respond: $text"
         }
     }
 }

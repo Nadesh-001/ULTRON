@@ -52,7 +52,7 @@ class AndroidApps(
         }
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Открыть приложение", NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(CHANNEL_ID, "Open app", NotificationManager.IMPORTANCE_HIGH)
         )
         val tap = PendingIntent.getActivity(
             context, target.label.hashCode(), open,
@@ -60,8 +60,8 @@ class AndroidApps(
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_view)
-            .setContentTitle("Открыть ${target.label}")
-            .setContentText("Android не дал открыть его из фона — нажмите здесь")
+            .setContentTitle("Open ${target.label}")
+            .setContentText("Android blocked opening from background — tap here")
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()

@@ -97,7 +97,7 @@ class NearbyPlacesService private constructor(
                         ?: return@mapNotNull null
                     val tags = obj["tags"]?.jsonObject
                     Place(
-                        name = tags?.get("name")?.jsonPrimitive?.content ?: "Место",
+                        name = tags?.get("name")?.jsonPrimitive?.content ?: "Place",
                         kind = tags?.get("shop")?.jsonPrimitive?.content
                             ?: tags?.get("amenity")?.jsonPrimitive?.content
                             ?: "place",
