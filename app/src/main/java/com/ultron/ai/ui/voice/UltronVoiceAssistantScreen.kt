@@ -13,29 +13,26 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -63,16 +59,19 @@ import com.ultron.ai.core.voice.VoicePhase
 import com.ultron.ai.ui.components.UltronBottomNavDock
 import com.ultron.ai.ui.components.UltronNavTab
 import com.ultron.ai.ui.theme.LocalReduceMotion
+import com.ultron.ai.ui.theme.NeoBg
+import com.ultron.ai.ui.theme.NeoClayCard
+import com.ultron.ai.ui.theme.NeoClayIconButton
+import com.ultron.ai.ui.theme.NeoClayPill
+import com.ultron.ai.ui.theme.NeoClayTopBar
+import com.ultron.ai.ui.theme.NeoSurface
+import com.ultron.ai.ui.theme.NeoSurfaceElevated
+import com.ultron.ai.ui.theme.NeoSurfacePressed
 import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnSurfaceMuted
-import com.ultron.ai.ui.theme.OutlineDim
-import com.ultron.ai.ui.theme.OutlineVariant
-import com.ultron.ai.ui.theme.SurfaceContainer
-import com.ultron.ai.ui.theme.SurfaceContainerHigh
-import com.ultron.ai.ui.theme.SurfaceLow
 import com.ultron.ai.ui.theme.agentAccentColor
-import com.ultron.ai.ui.theme.agentAccentGhost
-import com.ultron.ai.ui.theme.agentAccentState
+import com.ultron.ai.ui.theme.neoExtruded
+import com.ultron.ai.ui.theme.neoRecessed
 import org.koin.androidx.compose.koinViewModel
 import kotlin.math.PI
 import kotlin.math.abs
@@ -89,7 +88,7 @@ enum class VoiceState(
 ) {
     LISTENING(
         label = "LISTENING",
-        badge = "LISTENING STATE",
+        badge = "LISTENING",
         freq = "48.0 KHZ // LIVE",
         response = "\"At your service. All systems operational.\"",
         icon = Icons.Filled.Mic,
@@ -97,7 +96,7 @@ enum class VoiceState(
     ),
     PROCESSING(
         label = "PROCESSING",
-        badge = "PROCESSING STATE",
+        badge = "PROCESSING",
         freq = "NEURAL SYNC // 14MS",
         response = "Analyzing directive and routing telemetry...",
         icon = Icons.Filled.Memory,
@@ -105,7 +104,7 @@ enum class VoiceState(
     ),
     SPEAKING(
         label = "SPEAKING",
-        badge = "SPEAKING STATE",
+        badge = "SPEAKING",
         freq = "VOCAL OUT // ACTIVE",
         response = "\"At your service. All systems operational.\"",
         icon = Icons.Filled.VolumeUp,
@@ -114,9 +113,7 @@ enum class VoiceState(
 }
 
 /**
- * Immersive full-screen ULTRON Voice UI.
- * Includes Subagent selector (ULTRON / JARVIS / FRIDAY / EDITH), Extinction Core orb,
- * acoustic waveform, Voice Calibration shortcut, and shared UltronBottomNavDock.
+ * ULTRON Voice Screen — rebuilt from scratch in NeoClay (Claymorphism + Neomorphism).
  */
 @Composable
 fun UltronVoiceAssistantScreen(
@@ -154,20 +151,17 @@ fun UltronVoiceAssistantScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SurfaceLow)
+            .background(NeoBg)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(
-                        accent.copy(alpha = 0.09f),
-                        Color.Transparent
-                    ),
-                    center = Offset(size.width / 2f, size.height * 0.40f),
-                    radius = size.width * 0.65f
+                    colors = listOf(accent.copy(alpha = 0.12f), Color.Transparent),
+                    center = Offset(size.width / 2f, size.height * 0.38f),
+                    radius = size.width * 0.62f
                 ),
-                radius = size.width * 0.65f,
-                center = Offset(size.width / 2f, size.height * 0.40f)
+                radius = size.width * 0.62f,
+                center = Offset(size.width / 2f, size.height * 0.38f)
             )
         }
 
@@ -175,107 +169,49 @@ fun UltronVoiceAssistantScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding()
                 .imePadding(),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // ── Top status strip + Voice Calibration shortcut ─────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(7.dp)
-                            .clip(CircleShape)
-                            .background(accent)
-                    )
-                    Text(
-                        text = "${uiState.activeAgent} VOICE",
-                        color = OnBackground,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(SurfaceContainer)
-                        .border(1.dp, OutlineDim, RoundedCornerShape(999.dp))
-                        .clickable(onClick = onOpenSettings)
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Tune,
+            NeoClayTopBar(
+                title = "${uiState.activeAgent} VOICE",
+                subtitle = currentState.freq,
+                actions = {
+                    NeoClayIconButton(
+                        icon = Icons.Filled.Tune,
                         contentDescription = "Voice Calibration",
+                        onClick = onOpenSettings,
                         tint = accent,
-                        modifier = Modifier.size(13.dp)
-                    )
-                    Text(
-                        text = "CALIBRATE",
-                        color = OnBackground,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        shape = CircleShape
                     )
                 }
-            }
+            )
 
-            // ── Subagent selector + live routing status ───────────────────
+            // Subagent picker + NeoClay status pill
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 AgentPicker(
                     selectedAgent = uiState.activeAgent,
                     onSelectAgent = viewModel::onSelectAgent
                 )
 
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(SurfaceContainer)
-                        .border(1.dp, agentAccentState(accent), RoundedCornerShape(999.dp))
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(accent)
-                    )
-                    Text(
-                        text = "${currentState.badge} // ${uiState.subagentStatus}",
-                        color = OnBackground,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    )
-                }
+                NeoClayPill(
+                    label = "${currentState.badge} // ${uiState.subagentStatus}",
+                    selected = false,
+                    accent = accent
+                )
             }
 
-            // ── Central Extinction Core orb ───────────────────────────────
+            // Central 3D NeoClay Voice Orb
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
                 contentAlignment = Alignment.Center
             ) {
-                VoiceOrb(
+                NeoVoiceOrb(
                     phase = voicePhase,
                     agentName = uiState.activeAgent,
                     accent = accent,
@@ -288,82 +224,75 @@ fun UltronVoiceAssistantScreen(
                 )
             }
 
-            // ── Waveform ──────────────────────────────────────────────────
-            VoiceAcousticWaveform(
-                state = currentState,
-                accent = accent,
-                reduceMotion = reduceMotion,
+            // NeoClay Acoustic Matrix card
+            NeoClayCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceContainer)
-                    .border(1.dp, OutlineVariant, RoundedCornerShape(12.dp))
-                    .padding(14.dp)
-            )
+                    .padding(horizontal = 18.dp),
+                cornerRadius = 16.dp,
+                elevation = 6.dp,
+                containerColor = NeoSurface,
+                contentPadding = PaddingValues(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "ACOUSTIC MATRIX",
+                        color = OnSurfaceMuted,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.4.sp
+                    )
+                    Text(
+                        text = currentState.freq,
+                        color = accent,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                NeoVoiceWaveform(state = currentState, accent = accent, reduceMotion = reduceMotion)
+            }
 
             Spacer(Modifier.height(10.dp))
 
-            // ── Transcript + response ─────────────────────────────────────
+            // Transcript & Response NeoClay cards
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (uiState.transcript.isNotBlank()) {
-                    Column(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(SurfaceContainer)
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                            .neoRecessed(cornerRadius = 12.dp, containerColor = NeoSurfacePressed)
+                            .padding(12.dp)
                     ) {
-                        Text(
-                            text = "YOU",
-                            color = OnSurfaceMuted,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.5.sp
-                        )
-                        Text(
-                            text = uiState.transcript,
-                            color = OnBackground,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("YOU", color = OnSurfaceMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(uiState.transcript, color = OnBackground, fontSize = 13.sp, lineHeight = 19.sp)
+                        }
                     }
                 }
 
                 if (uiState.response.isNotBlank()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(agentAccentGhost(accent))
-                            .border(1.dp, agentAccentState(accent), RoundedCornerShape(12.dp))
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    NeoClayCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 12.dp,
+                        elevation = 5.dp,
+                        containerColor = NeoSurfaceElevated,
+                        glowColor = accent.copy(alpha = 0.20f),
+                        contentPadding = PaddingValues(12.dp)
                     ) {
-                        Text(
-                            text = uiState.activeAgent,
-                            color = accent,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.5.sp
-                        )
-                        Text(
-                            text = uiState.response,
-                            color = OnBackground,
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp
-                        )
+                        Text(uiState.activeAgent, color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(uiState.response, color = OnBackground, fontSize = 14.sp, lineHeight = 20.sp)
                     }
                 }
             }
 
-            // ── Hint text ─────────────────────────────────────────────────
             Text(
                 text = when {
                     !hasAudioPermission -> "TAP ORB TO GRANT MICROPHONE ACCESS"
@@ -380,7 +309,6 @@ fun UltronVoiceAssistantScreen(
                     .padding(vertical = 8.dp)
             )
 
-            // ── Bottom nav (shared, no duplicate) ─────────────────────────
             UltronBottomNavDock(
                 currentTab = UltronNavTab.VOICE,
                 onNavigateToHome = onNavigateToHome,
@@ -393,7 +321,7 @@ fun UltronVoiceAssistantScreen(
 }
 
 @Composable
-private fun VoiceOrb(
+private fun NeoVoiceOrb(
     phase: VoicePhase,
     agentName: String,
     accent: Color,
@@ -401,167 +329,120 @@ private fun VoiceOrb(
     reduceMotion: Boolean,
     onClick: () -> Unit
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "orb")
-    val ripple1 by infiniteTransition.animateFloat(
+    val infiniteTransition = rememberInfiniteTransition(label = "neoVoiceOrb")
+    val ripple by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.55f,
+        targetValue = 1.45f,
         animationSpec = infiniteRepeatable(
             animation = tween(2000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "r1"
+        label = "r"
     )
-    val ripple1Alpha by infiniteTransition.animateFloat(
-        initialValue = 0.5f,
+    val rippleAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.45f,
         targetValue = 0f,
         animationSpec = infiniteRepeatable(
             animation = tween(2000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Restart
         ),
-        label = "r1a"
-    )
-    val ripple2 by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.85f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2800, 400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "r2"
-    )
-    val ripple2Alpha by infiniteTransition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2800, 400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "r2a"
+        label = "ra"
     )
 
-    val orbSize = 116.dp
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier.size(210.dp)
-    ) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(196.dp)) {
         if (!reduceMotion) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val cx = size.width / 2f
-                val cy = size.height / 2f
-                val base = orbSize.toPx() / 2f
-
+                val base = 66.dp.toPx()
                 drawCircle(
-                    color = accent.copy(alpha = ripple1Alpha),
-                    radius = base * ripple1,
-                    center = Offset(cx, cy),
+                    color = accent.copy(alpha = rippleAlpha),
+                    radius = base * ripple,
                     style = Stroke(width = 1.5.dp.toPx())
-                )
-                drawCircle(
-                    color = accent.copy(alpha = ripple2Alpha),
-                    radius = base * ripple2,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 1.dp.toPx())
                 )
             }
         }
 
         Box(
             modifier = Modifier
-                .size(orbSize)
-                .clip(CircleShape)
-                .background(SurfaceContainerHigh)
-                .border(1.5.dp, agentAccentState(accent), CircleShape)
+                .size(144.dp)
+                .neoExtruded(
+                    cornerRadius = 999.dp,
+                    elevation = 10.dp,
+                    containerColor = NeoSurface,
+                    glowColor = accent.copy(alpha = 0.28f)
+                )
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
-            UltronExtinctionCore(
-                modifier = Modifier.size(96.dp),
-                phase = phase,
-                agentName = agentName,
-                reticleSpeedMultiplier = reticleSpeedMultiplier
-            )
+            Box(
+                modifier = Modifier
+                    .size(110.dp)
+                    .neoRecessed(cornerRadius = 999.dp, containerColor = NeoSurfacePressed),
+                contentAlignment = Alignment.Center
+            ) {
+                UltronExtinctionCore(
+                    modifier = Modifier.size(92.dp),
+                    phase = phase,
+                    agentName = agentName,
+                    reticleSpeedMultiplier = reticleSpeedMultiplier
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun VoiceAcousticWaveform(
+private fun NeoVoiceWaveform(
     state: VoiceState,
     accent: Color,
-    reduceMotion: Boolean,
-    modifier: Modifier = Modifier
+    reduceMotion: Boolean
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "ACOUSTIC MATRIX",
-                color = OnSurfaceMuted,
-                fontSize = 9.sp,
-                letterSpacing = 1.5.sp
-            )
-            Text(
-                text = state.freq,
-                color = accent,
-                fontSize = 9.sp,
-                letterSpacing = 1.sp
-            )
-        }
-
-        if (reduceMotion) {
-            Canvas(modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                val bars = 40
-                val bw = 3.dp.toPx()
-                val gap = (size.width - bars * bw) / (bars - 1)
-                val cy = size.height / 2f
-                for (i in 0 until bars) {
-                    val x = i * (bw + gap)
-                    drawRoundRect(
-                        color = if (i % 3 == 0) accent else accent.copy(alpha = 0.45f),
-                        topLeft = Offset(x, cy - 10f),
-                        size = Size(bw, 20f),
-                        cornerRadius = CornerRadius(2.dp.toPx())
-                    )
-                }
+    if (reduceMotion) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            val bars = 36
+            val bw = 3.dp.toPx()
+            val gap = (size.width - bars * bw) / (bars - 1)
+            val cy = size.height / 2f
+            for (i in 0 until bars) {
+                val x = i * (bw + gap)
+                drawRoundRect(
+                    color = if (i % 3 == 0) accent else accent.copy(alpha = 0.4f),
+                    topLeft = Offset(x, cy - 8f),
+                    size = Size(bw, 16f),
+                    cornerRadius = CornerRadius(2.dp.toPx())
+                )
             }
-        } else {
-            val it = rememberInfiniteTransition(label = "wf")
-            val phase by it.animateFloat(
-                initialValue = 0f,
-                targetValue = 2 * PI.toFloat(),
-                animationSpec = infiniteRepeatable(
-                    animation = tween(1200, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart
-                ),
-                label = "phase"
-            )
-            Canvas(modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                val bars = 40
-                val bw = 3.dp.toPx()
-                val gap = (size.width - bars * bw) / (bars - 1)
-                val cy = size.height / 2f
-                for (i in 0 until bars) {
-                    val norm = i.toFloat() / (bars - 1)
-                    val envelope = sin(norm * PI.toFloat())
-                    val amp = when (state) {
-                        VoiceState.LISTENING -> (10f + abs(sin(phase + i * 0.4f)) * 22f) * envelope
-                        VoiceState.PROCESSING -> (5f + abs(cos(phase * 1.3f + i * 0.6f)) * 14f) * (0.4f + 0.6f * envelope)
-                        VoiceState.SPEAKING -> (14f + abs(sin(phase * 1.1f + i * 0.3f)) * 26f) * envelope
-                    }
-                    val x = i * (bw + gap)
-                    drawRoundRect(
-                        color = if (i % 3 == 0) accent else accent.copy(alpha = 0.45f),
-                        topLeft = Offset(x, cy - amp),
-                        size = Size(bw, amp * 2),
-                        cornerRadius = CornerRadius(2.dp.toPx())
-                    )
+        }
+    } else {
+        val it = rememberInfiniteTransition(label = "neoWf")
+        val phase by it.animateFloat(
+            initialValue = 0f,
+            targetValue = 2 * PI.toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(1200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "phase"
+        )
+        Canvas(modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            val bars = 36
+            val bw = 3.dp.toPx()
+            val gap = (size.width - bars * bw) / (bars - 1)
+            val cy = size.height / 2f
+            for (i in 0 until bars) {
+                val norm = i.toFloat() / (bars - 1)
+                val envelope = sin(norm * PI.toFloat())
+                val amp = when (state) {
+                    VoiceState.LISTENING -> (8f + abs(sin(phase + i * 0.4f)) * 20f) * envelope
+                    VoiceState.PROCESSING -> (4f + abs(cos(phase * 1.3f + i * 0.6f)) * 12f) * (0.4f + 0.6f * envelope)
+                    VoiceState.SPEAKING -> (12f + abs(sin(phase * 1.1f + i * 0.3f)) * 24f) * envelope
                 }
+                val x = i * (bw + gap)
+                drawRoundRect(
+                    color = if (i % 3 == 0) accent else accent.copy(alpha = 0.4f),
+                    topLeft = Offset(x, cy - amp),
+                    size = Size(bw, amp * 2),
+                    cornerRadius = CornerRadius(2.dp.toPx())
+                )
             }
         }
     }

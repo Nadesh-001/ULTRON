@@ -1,28 +1,25 @@
 package com.ultron.ai.ui.voice
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ultron.ai.ui.theme.NeoSurface
+import com.ultron.ai.ui.theme.NeoSurfaceElevated
 import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnSurfaceMuted
 import com.ultron.ai.ui.theme.agentAccentColor
-import com.ultron.ai.ui.theme.agentAccentGhost
-import com.ultron.ai.ui.theme.agentAccentState
+import com.ultron.ai.ui.theme.neoExtruded
 
 private val PERSONAS = listOf(
     "ULTRON" to "U",
@@ -32,8 +29,7 @@ private val PERSONAS = listOf(
 )
 
 /**
- * Compact 4-persona selector (`U`, `J`, `F`, `E`) styled with the
- * 4-tier `agentAccent` scale from `Color.kt`.
+ * NeoClay 4-persona subagent selector (`U`, `J`, `F`, `E`).
  */
 @Composable
 fun AgentPicker(
@@ -43,7 +39,7 @@ fun AgentPicker(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         PERSONAS.forEach { (name, badge) ->
@@ -51,13 +47,12 @@ fun AgentPicker(
             val accent = agentAccentColor(name)
             Box(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) agentAccentState(accent) else agentAccentGhost(accent))
-                    .border(
-                        width = if (selected) 1.5.dp else 1.dp,
-                        color = if (selected) accent else agentAccentState(accent),
-                        shape = CircleShape
+                    .size(36.dp)
+                    .neoExtruded(
+                        cornerRadius = 999.dp,
+                        elevation = if (selected) 5.dp else 3.dp,
+                        containerColor = if (selected) NeoSurfaceElevated else NeoSurface,
+                        glowColor = if (selected) accent.copy(alpha = 0.45f) else null
                     )
                     .clickable { onSelectAgent(name) }
                     .semantics { contentDescription = "Select $name" },
@@ -65,9 +60,9 @@ fun AgentPicker(
             ) {
                 Text(
                     text = badge,
-                    color = if (selected) OnBackground else OnSurfaceMuted,
-                    fontSize = 12.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                    color = if (selected) accent else OnSurfaceMuted,
+                    fontSize = 13.sp,
+                    fontWeight = if (selected) FontWeight.Black else FontWeight.Medium
                 )
             }
         }

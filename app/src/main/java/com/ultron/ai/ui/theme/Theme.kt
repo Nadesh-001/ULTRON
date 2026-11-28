@@ -1,7 +1,5 @@
 package com.ultron.ai.ui.theme
 
-// Refined: provided LocalGlowStrength & LocalReduceMotion, layered vertical gradient root
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +14,7 @@ import androidx.compose.ui.graphics.Brush
 val LocalGlowStrength = compositionLocalOf { 1f }
 val LocalReduceMotion = compositionLocalOf { false }
 
-private val ULTRONDarkScheme = darkColorScheme(
+private val ULTRONNeoClayScheme = darkColorScheme(
     primary = UltronRed,
     onPrimary = OnPrimary,
     primaryContainer = CrimsonRed,
@@ -25,11 +23,11 @@ private val ULTRONDarkScheme = darkColorScheme(
     onSecondary = OnPrimary,
     tertiary = UltronRedHot,
     onTertiary = OnPrimary,
-    background = Surface,
+    background = NeoBg,
     onBackground = OnBackground,
-    surface = SurfaceContainer,
+    surface = NeoSurface,
     onSurface = OnSurface,
-    surfaceVariant = SurfaceContainerHigh,
+    surfaceVariant = NeoSurfaceElevated,
     onSurfaceVariant = OnSurfaceMuted,
     outline = OutlineDim,
     outlineVariant = OutlineVariant,
@@ -49,13 +47,13 @@ fun ULTRONTheme(
         LocalReduceMotion provides reduceMotion
     ) {
         MaterialTheme(
-            colorScheme = ULTRONDarkScheme,
+            colorScheme = ULTRONNeoClayScheme,
             typography = ULTRONTypography
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Surface, SurfaceDim)))
+                    .background(Brush.verticalGradient(listOf(NeoBg, NeoDarkShadow)))
             ) {
                 content()
             }

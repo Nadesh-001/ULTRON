@@ -7,19 +7,18 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -29,12 +28,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.SnackbarHost
@@ -52,33 +48,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ultron.ai.ui.chat.components.AddContextPopup
-import com.ultron.ai.ui.chat.components.ContextOption
 import com.ultron.ai.ui.chat.components.ChatInputBar
+import com.ultron.ai.ui.chat.components.ContextOption
 import com.ultron.ai.ui.chat.components.MessageBubble
 import com.ultron.ai.ui.chat.components.SessionDrawer
 import com.ultron.ai.ui.components.LanguagePickerDialog
 import com.ultron.ai.ui.components.UltronBottomNavDock
 import com.ultron.ai.ui.components.UltronNavTab
+import com.ultron.ai.ui.theme.NeoBg
+import com.ultron.ai.ui.theme.NeoClayCard
+import com.ultron.ai.ui.theme.NeoClayIconButton
+import com.ultron.ai.ui.theme.NeoClayPill
+import com.ultron.ai.ui.theme.NeoClayTopBar
+import com.ultron.ai.ui.theme.NeoSurface
+import com.ultron.ai.ui.theme.NeoSurfaceElevated
+import com.ultron.ai.ui.theme.NeoSurfacePressed
 import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnSurfaceMuted
-import com.ultron.ai.ui.theme.OutlineDim
-import com.ultron.ai.ui.theme.OutlineVariant
 import com.ultron.ai.ui.theme.SuccessGreen
-import com.ultron.ai.ui.theme.SurfaceContainer
-import com.ultron.ai.ui.theme.SurfaceContainerHigh
-import com.ultron.ai.ui.theme.SurfaceLow
 import com.ultron.ai.ui.theme.UltronRed
-import com.ultron.ai.ui.theme.UserBubble
+import com.ultron.ai.ui.theme.UltronRedGlow
+import com.ultron.ai.ui.theme.neoExtruded
+import com.ultron.ai.ui.theme.neoRecessed
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * ULTRON Chat — redesigned immersive dark interface.
- * No duplicate headers. Session drawer on the left. Shared bottom nav.
+ * ULTRON Chat Screen — rebuilt in NeoClay (Claymorphism + Neomorphism).
  */
 @Composable
 fun ChatScreen(
@@ -124,7 +125,7 @@ fun ChatScreen(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = SurfaceContainerHigh,
+                drawerContainerColor = NeoSurface,
                 drawerContentColor = OnBackground
             ) {
                 SessionDrawer(
@@ -140,182 +141,127 @@ fun ChatScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SurfaceLow)
+                .background(NeoBg)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .navigationBarsPadding()
                     .imePadding(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // ── Top bar ───────────────────────────────────────────────
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(SurfaceContainer)
-                        .padding(horizontal = 16.dp, vertical = 13.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        IconButton(
+                NeoClayTopBar(
+                    title = "NEURAL CHAT",
+                    subtitle = if (uiState.isLoading) "STREAMING RESPONSE..." else "ENCRYPTED CHANNEL // ONLINE",
+                    navigation = {
+                        NeoClayIconButton(
+                            icon = Icons.Filled.Menu,
+                            contentDescription = "Session history",
                             onClick = { scope.launch { drawerState.open() } },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Menu,
-                                contentDescription = "Session history",
-                                tint = OnSurfaceMuted,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(UltronRed)
+                            shape = CircleShape
                         )
-                        Text(
-                            text = "NEURAL CHANNEL",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OnBackground,
-                            letterSpacing = 2.sp
+                    },
+                    actions = {
+                        NeoClayPill(
+                            label = if (uiState.isLoading) "LIVE" else "ONLINE",
+                            selected = uiState.isLoading,
+                            accent = if (uiState.isLoading) UltronRed else SuccessGreen
                         )
                     }
+                )
 
-                    // Status pill
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(SurfaceContainerHigh)
-                            .border(1.dp, OutlineDim, RoundedCornerShape(999.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(5.dp)
-                                .clip(CircleShape)
-                                .background(if (uiState.isLoading) UltronRed else SuccessGreen)
-                        )
-                        Text(
-                            text = if (uiState.isLoading) "STREAMING" else "ONLINE",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = OnBackground,
-                            letterSpacing = 0.8.sp
-                        )
-                    }
-                }
-
-                // ── Chat messages ─────────────────────────────────────────
+                // Conversation stream
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 14.dp)
                 ) {
                     if (uiState.messages.isEmpty()) {
-                        ChatEmptyState(
-                            modifier = Modifier.align(Alignment.Center)
-                        )
+                        NeoChatEmptyState(modifier = Modifier.align(Alignment.Center))
                     } else {
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            item { Spacer(Modifier.height(8.dp)) }
+                            item { Spacer(Modifier.height(6.dp)) }
                             items(uiState.messages, key = { it.id }) { message ->
                                 MessageBubble(message = message)
                             }
-                            item { Spacer(Modifier.height(8.dp)) }
+                            item { Spacer(Modifier.height(6.dp)) }
                         }
                     }
                 }
 
-                // ── Quick directive chips ──────────────────────────────────
-                val chipScroll = rememberScrollState()
+                // NeoClay quick directive & all-language translate pills
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(chipScroll)
+                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    DirectiveChip(
-                        if (liveTranslateTarget == null) "TRANSLATE: ALL" else "TRANSLATE → ${liveTranslateTarget!!.uppercase()}"
-                    ) {
-                        showLanguagePicker = true
-                    }
-                    DirectiveChip("SYSTEM SCAN") {
+                    NeoClayPill(
+                        label = if (liveTranslateTarget == null) "TRANSLATE: ALL" else "TRANSLATE → ${liveTranslateTarget!!.uppercase()}",
+                        selected = liveTranslateTarget != null,
+                        onClick = { showLanguagePicker = true }
+                    )
+                    NeoClayPill(label = "SYSTEM SCAN") {
                         viewModel.onInputChange("Run a full system and diagnostic scan")
                         viewModel.onSend()
                     }
-                    DirectiveChip("VOICE CHECK") {
+                    NeoClayPill(label = "VOICE CHECK") {
                         viewModel.onInputChange("Check voice engine, acoustic calibration, and latency")
                         viewModel.onSend()
                     }
-                    DirectiveChip("NETWORK") {
-                        viewModel.onInputChange("Inspect active network latency and API routing")
-                        viewModel.onSend()
-                    }
-                    DirectiveChip("CLEAR") { viewModel.onNewChat() }
+                    NeoClayPill(label = "CLEAR") { viewModel.onNewChat() }
                 }
 
-                // ── Clipboard banner ───────────────────────────────────────
-                AnimatedVisibility(
-                    visible = clipboardSnippet != null,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
+                // Clipboard NeoClay banner
+                AnimatedVisibility(visible = clipboardSnippet != null, enter = fadeIn(), exit = fadeOut()) {
                     clipboardSnippet?.let { snippet ->
-                        Row(
+                        NeoClayCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(SurfaceContainer)
-                                .border(1.dp, OutlineDim, RoundedCornerShape(12.dp))
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            cornerRadius = 12.dp,
+                            elevation = 5.dp,
+                            containerColor = NeoSurfaceElevated,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { viewModel.onUseClipboardSnippet() }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
-                                    text = if (snippet.isUrl) "CLIPBOARD URL" else "CLIPBOARD",
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = UltronRed,
-                                    letterSpacing = 1.sp
-                                )
-                                Text(
-                                    text = snippet.text.take(60).replace('\n', ' '),
-                                    fontSize = 12.sp,
-                                    color = OnBackground,
-                                    maxLines = 1
-                                )
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable { viewModel.onUseClipboardSnippet() }
+                                ) {
+                                    Text(
+                                        text = if (snippet.isUrl) "CLIPBOARD URL" else "CLIPBOARD",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = UltronRed
+                                    )
+                                    Text(
+                                        text = snippet.text.take(56).replace('\n', ' '),
+                                        fontSize = 12.sp,
+                                        color = OnBackground,
+                                        maxLines = 1
+                                    )
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                NeoClayPill(label = "ASK", selected = true) { viewModel.onUseClipboardSnippet() }
+                                Spacer(Modifier.width(6.dp))
+                                NeoClayPill(label = "✕") { viewModel.onDismissClipboardSnippet() }
                             }
-                            Spacer(Modifier.width(8.dp))
-                            DirectiveChip("ASK") { viewModel.onUseClipboardSnippet() }
-                            Spacer(Modifier.width(6.dp))
-                            DirectiveChip("✕") { viewModel.onDismissClipboardSnippet() }
                         }
                     }
                 }
 
-                // ── Input bar ─────────────────────────────────────────────
                 ChatInputBar(
                     text = inputText,
                     onTextChange = viewModel::onInputChange,
@@ -327,7 +273,6 @@ fun ChatScreen(
                     onAttachFileClick = { filePickerLauncher.launch("*/*") }
                 )
 
-                // ── Bottom nav ────────────────────────────────────────────
                 UltronBottomNavDock(
                     currentTab = UltronNavTab.CHAT,
                     onNavigateToHome = onNavigateToHome,
@@ -337,7 +282,6 @@ fun ChatScreen(
                 )
             }
 
-            // Context sheet overlay
             AddContextPopup(
                 isOpen = showAddContextSheet,
                 onDismiss = { showAddContextSheet = false },
@@ -366,67 +310,57 @@ fun ChatScreen(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 72.dp)
+                    .padding(bottom = 86.dp)
             )
         }
     }
 }
 
 @Composable
-private fun ChatEmptyState(modifier: Modifier = Modifier) {
+private fun NeoChatEmptyState(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.padding(32.dp),
+        modifier = modifier.padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(72.dp)
-                .clip(CircleShape)
-                .background(UserBubble)
-                .border(1.5.dp, UltronRed.copy(alpha = 0.5f), CircleShape),
+                .size(96.dp)
+                .neoExtruded(
+                    cornerRadius = 999.dp,
+                    elevation = 8.dp,
+                    containerColor = NeoSurface,
+                    glowColor = UltronRedGlow
+                ),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .background(UltronRed)
-            )
+                    .size(58.dp)
+                    .neoRecessed(cornerRadius = 999.dp, containerColor = NeoSurfacePressed),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(UltronRed)
+                )
+            }
         }
         Text(
             text = "NEURAL LINK STANDBY",
             fontSize = 14.sp,
             fontWeight = FontWeight.Black,
             color = OnBackground,
-            letterSpacing = 2.sp
+            letterSpacing = 2.5.sp
         )
         Text(
             text = "Encrypted channel active.\nIssue a directive or select a quick action below.",
             fontSize = 12.sp,
             color = OnSurfaceMuted,
             lineHeight = 18.sp,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun DirectiveChip(label: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(SurfaceContainer)
-            .border(1.dp, OutlineVariant, RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    ) {
-        Text(
-            text = label,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            color = OnSurfaceMuted,
-            letterSpacing = 0.8.sp
+            textAlign = TextAlign.Center
         )
     }
 }

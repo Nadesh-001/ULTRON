@@ -102,10 +102,17 @@ fun VoicePanelCard(
     val phase = view.toVoicePhase()
     val accent = agentAccentColor(agentName)
     Surface(
-        modifier = modifier.widthIn(max = VoiceTokens.MaxWidth).fillMaxWidth(),
+        modifier = modifier
+            .widthIn(max = VoiceTokens.MaxWidth)
+            .fillMaxWidth()
+            .neoExtruded(
+                cornerRadius = 16.dp,
+                elevation = 8.dp,
+                containerColor = NeoSurface,
+                glowColor = accent.copy(alpha = 0.24f)
+            ),
         shape = RoundedCornerShape(16.dp),
-        color = VoiceTokens.Surface,
-        border = BorderStroke(1.dp, agentAccentState(accent))
+        color = Color.Transparent
     ) {
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
