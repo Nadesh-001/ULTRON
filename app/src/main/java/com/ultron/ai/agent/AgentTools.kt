@@ -208,11 +208,11 @@ object AgentTools {
         },
         tool(
             "translate",
-            "Translate text or a phrase into a target language."
+            "Translate text or a phrase between any world languages (all languages supported)."
         ) {
             string("text", "text to translate", required = true)
-            string("target_language", "target language, e.g. 'Spanish', 'French', 'Tamil', 'Hindi'", required = true)
-            string("source_language", "optional source language")
+            string("target_language", "any target language, e.g. 'Spanish', 'Tamil', 'Japanese', 'Swahili'", required = true)
+            string("source_language", "optional source language (auto-detected if omitted)")
         },
         tool("media", "Pause, resume, skip or stop what is already playing.") {
             enum("action", mediaActions.keys, required = true)

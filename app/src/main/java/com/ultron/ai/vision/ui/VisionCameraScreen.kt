@@ -73,6 +73,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ultron.ai.ui.components.LanguagePickerDialog
 import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnPrimary
 import com.ultron.ai.ui.theme.OnSurfaceMuted
@@ -109,6 +110,7 @@ fun VisionCameraScreen(
     val liveTranslation by viewModel.liveTranslation.collectAsStateWithLifecycle()
 
     var focusPoint by remember { mutableStateOf<Offset?>(null) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -354,7 +356,22 @@ fun VisionCameraScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    listOf("English", "Spanish", "French", "German", "Hindi", "Tamil", "Japanese", "Chinese", "Arabic").forEach { lang ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(SurfaceContainerHigh)
+                            .border(1.dp, UltronRed, RoundedCornerShape(999.dp))
+                            .clickable { showLanguagePicker = true }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "ALL LANGUAGES (${translateTargetLang.uppercase()})",
+                            color = UltronRed,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    com.ultron.ai.vision.translation.TranslationService.ALL_LANGUAGES.forEach { lang ->
                         val active = translateTargetLang == lang
                         Box(
                             modifier = Modifier
@@ -545,6 +562,14 @@ fun VisionCameraScreen(
                     )
                 }
             }
+        }
+        if (showLanguagePicker) {
+            LanguagePickerDialog(
+                currentLanguage = translateTargetLang,
+                allowDisable = false,
+                onSelect = { selected -> selected?.let(viewModel::setTranslateTargetLang) },
+                onDismiss = { showLanguagePicker = false }
+            )
         }
     }
 }

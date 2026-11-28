@@ -60,6 +60,7 @@ import com.ultron.ai.ui.chat.components.ContextOption
 import com.ultron.ai.ui.chat.components.ChatInputBar
 import com.ultron.ai.ui.chat.components.MessageBubble
 import com.ultron.ai.ui.chat.components.SessionDrawer
+import com.ultron.ai.ui.components.LanguagePickerDialog
 import com.ultron.ai.ui.components.UltronBottomNavDock
 import com.ultron.ai.ui.components.UltronNavTab
 import com.ultron.ai.ui.theme.OnBackground
@@ -99,6 +100,7 @@ fun ChatScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var showAddContextSheet by remember { mutableStateOf(false) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -249,11 +251,9 @@ fun ChatScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     DirectiveChip(
-                        if (liveTranslateTarget == null) "TRANSLATE: OFF" else "TRANSLATE → ${liveTranslateTarget!!.uppercase()}"
+                        if (liveTranslateTarget == null) "TRANSLATE: ALL" else "TRANSLATE → ${liveTranslateTarget!!.uppercase()}"
                     ) {
-                        val langs = listOf(null, "Spanish", "French", "German", "Hindi", "Tamil", "Japanese", "Arabic", "Chinese")
-                        val nextIdx = (langs.indexOf(liveTranslateTarget) + 1) % langs.size
-                        viewModel.setLiveTranslateTarget(langs[nextIdx])
+                        showLanguagePicker = true
                     }
                     DirectiveChip("SYSTEM SCAN") {
                         viewModel.onInputChange("Run a full system and diagnostic scan")
@@ -352,6 +352,15 @@ fun ChatScreen(
                     }
                 }
             )
+
+            if (showLanguagePicker) {
+                LanguagePickerDialog(
+                    currentLanguage = liveTranslateTarget,
+                    allowDisable = true,
+                    onSelect = { viewModel.setLiveTranslateTarget(it) },
+                    onDismiss = { showLanguagePicker = false }
+                )
+            }
 
             SnackbarHost(
                 hostState = snackbarHostState,
