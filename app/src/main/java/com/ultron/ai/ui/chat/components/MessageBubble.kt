@@ -23,7 +23,6 @@ import com.ultron.ai.domain.model.MessageRole
 import com.ultron.ai.ui.theme.AssistantBubble
 import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OutlineVariant
-import com.ultron.ai.ui.theme.SpaceMono
 import com.ultron.ai.ui.theme.ULTRONTypography
 import com.ultron.ai.ui.theme.UltronRed
 import com.ultron.ai.ui.theme.UserBubble
@@ -61,17 +60,12 @@ fun MessageBubble(
             if (!isUser && agentName != null) {
                 Text(
                     text = agentName,
-                    style = ULTRONTypography.labelSmall.copy(fontFamily = SpaceMono),
+                    style = ULTRONTypography.labelSmall,
                     color = agentAccentColor(agentName)
                 )
             }
 
-            val shape = RoundedCornerShape(
-                topStart = 14.dp,
-                topEnd = 14.dp,
-                bottomEnd = if (isUser) 2.dp else 14.dp,
-                bottomStart = if (isUser) 14.dp else 2.dp
-            )
+            val shape = RoundedCornerShape(12.dp)
 
             Box(
                 modifier = Modifier

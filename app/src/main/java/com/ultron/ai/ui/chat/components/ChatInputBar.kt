@@ -120,7 +120,7 @@ fun ChatInputBar(
             enabled = canSend,
             modifier = Modifier
                 .size(34.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(8.dp))
                 .background(if (canSend) UltronRed else SurfaceContainerHigh)
         ) {
             Icon(

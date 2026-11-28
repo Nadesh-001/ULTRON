@@ -59,7 +59,6 @@ import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnSurfaceMuted
 import com.ultron.ai.ui.theme.OutlineDim
 import com.ultron.ai.ui.theme.OutlineVariant
-import com.ultron.ai.ui.theme.SpaceMono
 import com.ultron.ai.ui.theme.SurfaceContainer
 import com.ultron.ai.ui.theme.SurfaceLow
 import com.ultron.ai.ui.theme.ULTRONTypography
@@ -113,7 +112,7 @@ fun UltronHomeDashboard(
 
             Text(
                 text = currentState.label.uppercase(),
-                style = ULTRONTypography.labelMedium.copy(fontFamily = SpaceMono),
+                style = ULTRONTypography.labelMedium,
                 color = if (currentState == UltronAiState.IDLE) OnSurfaceMuted else UltronRed
             )
 
@@ -285,9 +284,9 @@ private fun QuickActionGrid(
 private fun QuickActionCard(qa: QuickAction) {
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(SurfaceContainer)
-            .border(1.dp, OutlineVariant, RoundedCornerShape(10.dp))
+            .border(1.dp, OutlineVariant, RoundedCornerShape(12.dp))
             .clickable(onClick = qa.action)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
