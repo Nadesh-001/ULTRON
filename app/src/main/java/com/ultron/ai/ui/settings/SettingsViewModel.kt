@@ -154,6 +154,9 @@ class SettingsViewModel(
     private val _apiKey = MutableStateFlow("")
     val apiKey: StateFlow<String> = _apiKey.asStateFlow()
 
+    private val _apiKey2 = MutableStateFlow("")
+    val apiKey2: StateFlow<String> = _apiKey2.asStateFlow()
+
     private val _model = MutableStateFlow(GroqModels.fallback(GroqModels.Role.CHAT))
     val model: StateFlow<String> = _model.asStateFlow()
 
@@ -303,7 +306,11 @@ class SettingsViewModel(
 
     private fun loadPreferences() {
         viewModelScope.launch {
-            _apiKey.value = prefDao.get("groq_api_key") ?: ""
+            val k1 = prefDao.get(com.ultron.ai.data.remote.DualApiKeyPool.PREF_API_KEY_1) ?: ""
+            val k2 = prefDao.get(com.ultron.ai.data.remote.DualApiKeyPool.PREF_API_KEY_2) ?: ""
+            _apiKey.value = k1
+            _apiKey2.value = k2
+            com.ultron.ai.data.remote.DualApiKeyPool.updateKeys(k1, k2)
             catalog.refresh()
             _model.value = catalog.model(com.ultron.ai.core.GroqModels.Role.CHAT)
             _models.value = GroqModels.choicesForChat(catalog.available())
@@ -385,6 +392,11 @@ class SettingsViewModel(
         _isSaved.value = false
     }
 
+    fun onApiKey2Change(key: String) {
+        _apiKey2.value = key
+        _isSaved.value = false
+    }
+
     fun onModelChange(model: String) {
         _model.value = model
         _isSaved.value = false
@@ -434,7 +446,11 @@ class SettingsViewModel(
 
     fun saveSettings() {
         viewModelScope.launch {
-            prefDao.set(UserPreferenceEntity("groq_api_key", _apiKey.value))
+            val k1 = _apiKey.value.trim()
+            val k2 = _apiKey2.value.trim()
+            prefDao.set(UserPreferenceEntity(com.ultron.ai.data.remote.DualApiKeyPool.PREF_API_KEY_1, k1))
+            prefDao.set(UserPreferenceEntity(com.ultron.ai.data.remote.DualApiKeyPool.PREF_API_KEY_2, k2))
+            com.ultron.ai.data.remote.DualApiKeyPool.updateKeys(k1, k2)
             prefDao.set(UserPreferenceEntity("groq_model", _model.value))
             _isSaved.value = true
         }

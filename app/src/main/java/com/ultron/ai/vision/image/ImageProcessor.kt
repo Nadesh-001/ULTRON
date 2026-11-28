@@ -106,6 +106,23 @@ object ImageProcessor {
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
+    /**
+     * Crops a normalized region [0f..1f] from [bitmap] for Circle-to-Search.
+     */
+    fun cropNormalized(
+        bitmap: Bitmap,
+        leftNorm: Float,
+        topNorm: Float,
+        rightNorm: Float,
+        bottomNorm: Float
+    ): Bitmap {
+        val x1 = (leftNorm.coerceIn(0f, 1f) * bitmap.width).toInt().coerceIn(0, bitmap.width - 1)
+        val y1 = (topNorm.coerceIn(0f, 1f) * bitmap.height).toInt().coerceIn(0, bitmap.height - 1)
+        val x2 = (rightNorm.coerceIn(0f, 1f) * bitmap.width).toInt().coerceIn(x1 + 1, bitmap.width)
+        val y2 = (bottomNorm.coerceIn(0f, 1f) * bitmap.height).toInt().coerceIn(y1 + 1, bitmap.height)
+        return Bitmap.createBitmap(bitmap, x1, y1, (x2 - x1).coerceAtLeast(1), (y2 - y1).coerceAtLeast(1))
+    }
+
     private fun getExifOrientationDegrees(inputStream: InputStream?): Int {
         if (inputStream == null) return 0
         return try {

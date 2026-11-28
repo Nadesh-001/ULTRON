@@ -113,6 +113,7 @@ fun SettingsScreen(
     onOpenMemory: () -> Unit = {}
 ) {
     val apiKey by viewModel.apiKey.collectAsStateWithLifecycle()
+    val apiKey2 by viewModel.apiKey2.collectAsStateWithLifecycle()
     val isSaved by viewModel.isSaved.collectAsStateWithLifecycle()
     val models by viewModel.availableModels.collectAsStateWithLifecycle()
     val selectedModel by viewModel.selectedModel.collectAsStateWithLifecycle()
@@ -138,6 +139,7 @@ fun SettingsScreen(
     var directExecutionPolicy by remember { mutableStateOf(true) }
     var safetySafeguards by remember { mutableStateOf(true) }
     var apiKeyText by remember(apiKey) { mutableStateOf(apiKey) }
+    var apiKey2Text by remember(apiKey2) { mutableStateOf(apiKey2) }
     var apiKeyVisible by remember { mutableStateOf(false) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
 
@@ -366,16 +368,20 @@ fun SettingsScreen(
                     ) {
                         SectionHeader("02 // INTELLIGENCE · GROQ CORE")
                         Text(
-                            text = if (apiKey.isNotBlank()) "CONFIGURED" else "NOT SET",
+                            text = when {
+                                apiKey.isNotBlank() && apiKey2.isNotBlank() -> "DUAL PRIMARY ACTIVE"
+                                apiKey.isNotBlank() || apiKey2.isNotBlank() -> "CONFIGURED"
+                                else -> "NOT SET"
+                            },
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (apiKey.isNotBlank()) SuccessGreen else UltronRed
+                            color = if (apiKey.isNotBlank() || apiKey2.isNotBlank()) SuccessGreen else UltronRed
                         )
                     }
 
                     SectionContainer {
                         Text(
-                            text = "GROQ API KEY",
+                            text = "PRIMARY API KEY 1",
                             fontSize = 10.sp,
                             color = OnSurfaceMuted,
                             letterSpacing = 1.sp
@@ -409,13 +415,40 @@ fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
 
+                        Text(
+                            text = "PRIMARY API KEY 2 (DUAL ACTIVE)",
+                            fontSize = 10.sp,
+                            color = OnSurfaceMuted,
+                            letterSpacing = 1.sp
+                        )
+
+                        OutlinedTextField(
+                            value = apiKey2Text,
+                            onValueChange = {
+                                apiKey2Text = it
+                                viewModel.onApiKey2Change(it)
+                            },
+                            placeholder = { Text("Optional 2nd primary key (gsk_...)", color = OnSurfaceMuted, fontSize = 12.sp) },
+                            visualTransformation = if (apiKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = SurfaceLow,
+                                unfocusedContainerColor = SurfaceLow,
+                                focusedBorderColor = UltronRed,
+                                unfocusedBorderColor = OutlineDim,
+                                focusedTextColor = OnBackground,
+                                unfocusedTextColor = OnBackground
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             ActionPill(
-                                label = if (isSaved) "KEY SAVED" else "SAVE KEY",
+                                label = if (isSaved) "KEYS SAVED" else "SAVE KEYS",
                                 tint = if (isSaved) SuccessGreen else UltronRed,
                                 onClick = {
                                     viewModel.saveApiKey()
-                                    showMsg("API Key Saved Successfully.")
+                                    showMsg("Primary API Keys Saved Successfully.")
                                 }
                             )
                         }

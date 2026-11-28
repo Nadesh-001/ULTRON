@@ -126,9 +126,10 @@ class GroqApiService private constructor(
             request
         ).toRequestBody("application/json".toMediaType())
 
+        val activeKey = DualApiKeyPool.resolveKey(apiKey)
         val httpRequest = Request.Builder()
             .url(BASE_URL)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer $activeKey")
             .addHeader("Content-Type", "application/json")
             .post(requestBody)
             .build()
@@ -338,9 +339,10 @@ class GroqApiService private constructor(
 
         val requestBody = bodyJson.toString().toRequestBody("application/json".toMediaType())
 
+        val activeKey = DualApiKeyPool.resolveKey(apiKey)
         val httpRequest = Request.Builder()
             .url(BASE_URL)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer $activeKey")
             .addHeader("Content-Type", "application/json")
             .post(requestBody)
             .build()
@@ -402,9 +404,10 @@ class GroqApiService private constructor(
                 )
             )
         )
+        val activeKey = DualApiKeyPool.resolveKey(apiKey)
         val request = Request.Builder()
             .url(BASE_URL)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer $activeKey")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
         return send(request) { response ->
@@ -417,7 +420,8 @@ class GroqApiService private constructor(
 
     /** Ids of the models this key can use right now. */
     fun listModels(apiKey: String): Set<String> {
-        val request = Request.Builder().url(MODELS_URL).addHeader("Authorization", "Bearer $apiKey").get().build()
+        val activeKey = DualApiKeyPool.resolveKey(apiKey)
+        val request = Request.Builder().url(MODELS_URL).addHeader("Authorization", "Bearer $activeKey").get().build()
         client.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw GroqApiException(response.code, parseErrorMessage(response.code, body))
@@ -448,9 +452,10 @@ class GroqApiService private constructor(
             multipartBuilder.addFormDataPart("prompt", prompt)
         }
 
+        val activeKey = DualApiKeyPool.resolveKey(apiKey)
         val httpRequest = Request.Builder()
             .url(WHISPER_URL)
-            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Authorization", "Bearer $activeKey")
             .post(multipartBuilder.build())
             .build()
 

@@ -266,6 +266,68 @@ class VisionViewModel(
         return true
     }
 
+    /**
+     * Circle-to-Search: crops the circled region, runs OCR on it, and streams
+     * Vision AI identification & search results for that exact region.
+     */
+    fun circleSearch(leftNorm: Float, topNorm: Float, rightNorm: Float, bottomNorm: Float) {
+        val fullBitmap = state.value.bitmap ?: return
+        if (state.value.isAnalyzing) return
+
+        contextManager.setAnalyzing(true)
+        activeAnalysisJob?.cancel()
+        activeAnalysisJob = viewModelScope.launch(Dispatchers.IO) {
+            val streamId = UUID.randomUUID().toString()
+            val responseBuilder = StringBuilder()
+            try {
+                val cropped = ImageProcessor.cropNormalized(fullBitmap, leftNorm, topNorm, rightNorm, bottomNorm)
+                val ocr = runCatching { textRecognitionService.recognizeText(cropped) }.getOrNull()
+                val label = ocr?.fullText?.take(40)?.ifBlank { null } ?: "circled region"
+                contextManager.addOperatorMessage("Circle to Search: $label")
+                val croppedB64 = ImageProcessor.toBase64Jpeg(cropped)
+                val prompt = visionAIService.buildCircleSearchPrompt(ocr?.fullText)
+                visionAIService.analyzeImageStream(croppedB64, prompt).collect { token ->
+                    responseBuilder.append(token)
+                    contextManager.updateAssistantStream(streamId, responseBuilder.toString(), isFinished = false)
+                }
+                contextManager.updateAssistantStream(streamId, responseBuilder.toString(), isFinished = true)
+            } catch (e: Exception) {
+                val err = "Circle Search Error: ${e.localizedMessage ?: "Unable to search region"}"
+                contextManager.updateAssistantStream(streamId, err, isFinished = true)
+            } finally {
+                contextManager.setAnalyzing(false)
+            }
+        }
+    }
+
+    /**
+     * Select-Text-from-Image Search: searches/explains the user's selected OCR text with AI.
+     */
+    fun searchSelectedText(selectedText: String) {
+        val query = selectedText.trim()
+        if (query.isBlank() || state.value.isAnalyzing) return
+
+        contextManager.addOperatorMessage("Search selected text: \"$query\"")
+        contextManager.setAnalyzing(true)
+        activeAnalysisJob?.cancel()
+        activeAnalysisJob = viewModelScope.launch(Dispatchers.IO) {
+            val streamId = UUID.randomUUID().toString()
+            val responseBuilder = StringBuilder()
+            try {
+                visionAIService.searchSelectedText(query).collect { token ->
+                    responseBuilder.append(token)
+                    contextManager.updateAssistantStream(streamId, responseBuilder.toString(), isFinished = false)
+                }
+                contextManager.updateAssistantStream(streamId, responseBuilder.toString(), isFinished = true)
+            } catch (e: Exception) {
+                val err = "Text Search Error: ${e.localizedMessage ?: "Failed to search text"}"
+                contextManager.updateAssistantStream(streamId, err, isFinished = true)
+            } finally {
+                contextManager.setAnalyzing(false)
+            }
+        }
+    }
+
     override fun onCleared() {
         super.onCleared()
         activeAnalysisJob?.cancel()

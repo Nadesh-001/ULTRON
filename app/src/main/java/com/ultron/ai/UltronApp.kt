@@ -39,6 +39,14 @@ class UltronApp : Application() {
             modules(appModule)
         }
         runCatching { prefillDefaults() }
+        appScope.launch {
+            runCatching {
+                val dao: UserPreferenceDao = org.koin.core.context.GlobalContext.get().get()
+                val k1 = dao.get(com.ultron.ai.data.remote.DualApiKeyPool.PREF_API_KEY_1).orEmpty()
+                val k2 = dao.get(com.ultron.ai.data.remote.DualApiKeyPool.PREF_API_KEY_2).orEmpty()
+                com.ultron.ai.data.remote.DualApiKeyPool.updateKeys(k1, k2)
+            }
+        }
         runCatching { scheduleMorningBrief() }
         runCatching { wireSessionSummaries() }
         runCatching { learnOwnerFromDevice() }

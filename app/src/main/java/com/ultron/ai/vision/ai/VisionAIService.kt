@@ -140,4 +140,24 @@ class VisionAIService(
             prompt = "Translate this text into $targetLanguage concisely. Output only the translation:"
         )
     }
+
+    fun buildCircleSearchPrompt(ocrText: String?): String {
+        val ocrSection = if (!ocrText.isNullOrBlank()) {
+            "\n[OCR Text Inside Circled Region]: \"$ocrText\""
+        } else ""
+        return """
+            You are ULTRON Circle-to-Search Intelligence.
+            The user circled a specific region of the image.
+            1. Identify the exact object, product, symbol, or text inside this cropped region.
+            2. Explain what it is, key facts, specifications, or meaning.
+            3. Provide concise, actionable search insights.$ocrSection
+        """.trimIndent()
+    }
+
+    suspend fun searchSelectedText(selectedText: String): Flow<String> {
+        return analyzeContent.analyzeText(
+            text = selectedText,
+            prompt = "Explain, define, and provide key facts or search insights for this selected text from an image:"
+        )
+    }
 }
