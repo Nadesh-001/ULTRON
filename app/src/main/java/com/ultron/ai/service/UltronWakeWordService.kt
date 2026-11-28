@@ -73,7 +73,18 @@ class UltronWakeWordService : Service() {
         /** With the wake word off, the service stays only for the tag's reply. */
         private const val TAG_SPEECH_MS = 15_000L
 
+        private fun hasMicPermission(context: Context): Boolean =
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
         fun start(context: Context) {
+            if (!hasMicPermission(context)) {
+                Log.w(TAG, "Skipping wake service start: RECORD_AUDIO not granted")
+                WakeStatus.startFailed("Microphone permission required — allow mic access to enable wake word")
+                return
+            }
             try {
                 val intent = Intent(context, ULTRONWakeWordService::class.java)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -105,6 +116,10 @@ class UltronWakeWordService : Service() {
          * with the wake word off, it stops again once the conversation ends.
          */
         fun invoke(context: Context) {
+            if (!hasMicPermission(context)) {
+                WakeStatus.startFailed("Microphone permission required — allow mic access")
+                return
+            }
             try {
                 val intent = Intent(context, ULTRONWakeWordService::class.java).setAction(ACTION_INVOKE)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
@@ -119,6 +134,7 @@ class UltronWakeWordService : Service() {
 
         /** A mode's NFC tag was touched: toggle the mode and say what happened. */
         fun tag(context: Context, payload: ByteArray) {
+            if (!hasMicPermission(context)) return
             try {
                 val intent = Intent(context, ULTRONWakeWordService::class.java)
                     .setAction(ACTION_TAG).putExtra(EXTRA_PAYLOAD, payload)
@@ -134,6 +150,7 @@ class UltronWakeWordService : Service() {
 
         /** A mode's launcher shortcut: toggle it and say what happened. */
         fun toggleMode(context: Context, modeId: String) {
+            if (!hasMicPermission(context)) return
             try {
                 val intent = Intent(context, ULTRONWakeWordService::class.java)
                     .setAction(ACTION_MODE).putExtra(EXTRA_MODE, modeId)

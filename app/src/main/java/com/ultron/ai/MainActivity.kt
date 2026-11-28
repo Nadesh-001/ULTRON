@@ -53,12 +53,14 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         com.ultron.ai.core.apps.AppVisibility.activityResumed()
         lifecycleScope.launch {
-            deviceContext.refresh()
+            runCatching { deviceContext.refresh() }
             // An update or a reboot stops the listening service, and Android
             // won't let a microphone service start itself in the background.
             // Opening ULTRON brings her back; if she is already listening,
             // this changes nothing.
-            if (prefs.get("wake_word_enabled") == "true") ULTRONWakeWordService.start(this@MainActivity)
+            runCatching {
+                if (prefs.get("wake_word_enabled") == "true") ULTRONWakeWordService.start(this@MainActivity)
+            }
         }
     }
 

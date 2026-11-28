@@ -6,6 +6,7 @@ import com.ultron.ai.data.local.entity.UserPreferenceEntity
 import com.ultron.ai.di.appModule
 import com.ultron.ai.service.MorningBriefWorker
 import com.ultron.ai.service.SessionSummarizer
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,10 +18,15 @@ import org.koin.core.logger.Level
 
 class UltronApp : Application() {
 
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val appExceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        android.util.Log.e("UltronApp", "Uncaught background error: ${throwable.message}", throwable)
+    }
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + appExceptionHandler)
 
     override fun onCreate() {
         super.onCreate()
+        installCrashRecorder()
         // Enforce English as default application language across all contexts
         java.util.Locale.setDefault(java.util.Locale.ENGLISH)
         val config = resources.configuration
@@ -32,12 +38,24 @@ class UltronApp : Application() {
             androidContext(this@UltronApp)
             modules(appModule)
         }
-        prefillDefaults()
-        scheduleMorningBrief()
-        wireSessionSummaries()
-        learnOwnerFromDevice()
-        bookModeSchedules()
-        publishModeShortcuts()
+        runCatching { prefillDefaults() }
+        runCatching { scheduleMorningBrief() }
+        runCatching { wireSessionSummaries() }
+        runCatching { learnOwnerFromDevice() }
+        runCatching { bookModeSchedules() }
+        runCatching { publishModeShortcuts() }
+    }
+
+    private fun installCrashRecorder() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                java.io.File(filesDir, "last_crash.txt").writeText(
+                    "Thread: ${thread.name}\n${android.util.Log.getStackTraceString(throwable)}"
+                )
+            }
+            previous?.uncaughtException(thread, throwable)
+        }
     }
 
     /** Long press on the icon offers the most used modes; kept in step as modes change. */
@@ -59,8 +77,10 @@ class UltronApp : Application() {
     }
 
     private fun wireSessionSummaries() {
-        org.koin.java.KoinJavaComponent.get<SessionSummarizer>(SessionSummarizer::class.java)
-            .start(appScope)
+        appScope.launch {
+            org.koin.java.KoinJavaComponent.get<SessionSummarizer>(SessionSummarizer::class.java)
+                .start(appScope)
+        }
     }
 
     private fun scheduleMorningBrief() {
