@@ -473,6 +473,16 @@ fun SettingsScreen(
                     SectionHeader("03 // ACOUSTIC, CALIBRATION & VOICE PROFILE")
 
                     SectionContainer {
+                        val isDefaultAssist = com.ultron.ai.assistant.MyAssistantService.isDefaultAssistant(context)
+                        SettingActionRow(
+                            title = "Default Assistant (Home Long-Press)",
+                            subtitle = "DEFAULT ASSISTANT: ${if (isDefaultAssist) "YES" else "NO"}",
+                            actionLabel = if (isDefaultAssist) "ACTIVE" else "SET DEFAULT",
+                            onClick = { com.ultron.ai.assistant.MyAssistantService.openAssistantSettings(context) }
+                        )
+
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(OutlineVariant))
+
                         SettingToggleRow(
                             title = "Wake Word Detection",
                             subtitle = "TRIGGER: \"HEY ULTRON\"",

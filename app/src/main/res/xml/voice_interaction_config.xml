@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Required on Android 10+ (API 29+) so the system RoleManager / VoiceInteractionManagerService
+  knows which VoiceInteractionSessionService to bind when the user long-presses Home.
+  `supportsAssist="true"` opts into the Home-button / swipe-corner assist gesture.
+-->
+<voice-interaction-service
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.ultron.ai.assistant.MySessionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true"
+    android:supportsLocalInteraction="true" />
