@@ -69,16 +69,16 @@ val appModule = module {
 
     // Network
     single {
+        val koinScope = this
+        val telemetryScope = kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+        )
         GroqApiService.create().apply {
-            val monitor = get<com.ultron.ai.controlcenter.health.ModelHealthMonitor>()
-            val tracker = get<com.ultron.ai.controlcenter.usage.UsageTracker>()
-            val telemetryScope = kotlinx.coroutines.CoroutineScope(
-                kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
-            )
             telemetryListener = { event ->
-                monitor.recordApiTelemetry(event)
+                koinScope.get<com.ultron.ai.controlcenter.health.ModelHealthMonitor>()
+                    .recordApiTelemetry(event)
                 telemetryScope.launch {
-                    tracker.recordUsage(
+                    koinScope.get<com.ultron.ai.controlcenter.usage.UsageTracker>().recordUsage(
                         modelId = event.modelId,
                         inputTokens = event.inputTokens,
                         outputTokens = event.outputTokens,
