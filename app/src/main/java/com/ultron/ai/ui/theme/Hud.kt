@@ -17,6 +17,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 val HudLabelStyle = ULTRONTypography.labelMedium.copy(letterSpacing = 1.2.sp)
+val HudBrandStyle = ULTRONTypography.headlineMedium.copy(letterSpacing = 3.sp)
+
+@Composable
+fun HudLabel(text: String, modifier: Modifier = Modifier, color: Color = OnSurfaceMuted) {
+    Text(text = text.uppercase(), style = HudLabelStyle, color = color, modifier = modifier)
+}
 
 @Composable
 fun HudBackground(content: @Composable () -> Unit) {

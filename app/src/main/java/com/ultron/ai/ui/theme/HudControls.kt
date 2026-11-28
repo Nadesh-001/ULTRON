@@ -121,14 +121,50 @@ fun HudReadout(
 }
 
 @Composable
-fun HudNote(text: String) {
+fun HudNote(text: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .neoRecessed(cornerRadius = 12.dp, containerColor = NeoSurfacePressed)
             .padding(12.dp)
     ) {
         Text(text = text, color = OnSurfaceMuted, fontSize = 12.sp, lineHeight = 17.sp)
+    }
+}
+
+@Composable
+fun HudRadioOption(
+    selected: Boolean,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .neoExtruded(
+                cornerRadius = 12.dp,
+                elevation = if (selected) 5.dp else 3.dp,
+                containerColor = if (selected) NeoSurfaceElevated else NeoSurface,
+                glowColor = if (selected) UltronRedGlow else null
+            )
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+            Text(text = title, color = OnBackground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(text = subtitle, color = OnSurfaceMuted, fontSize = 11.sp)
+        }
+        androidx.compose.material3.RadioButton(
+            selected = selected,
+            onClick = onClick,
+            colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                selectedColor = UltronRed,
+                unselectedColor = OnSurfaceMuted
+            )
+        )
     }
 }
 
