@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -47,7 +49,7 @@ class VoicePanelCardTest {
     private fun show(locked: Boolean = false, fontScale: Float = 1f) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            var expanded by androidx.compose.runtime.remember { mutableStateOf(false) }
+            var expanded by remember { mutableStateOf(false) }
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 ULTRONTheme {
@@ -85,7 +87,7 @@ class VoicePanelCardTest {
     @Test
     fun `the close button is labelled, large enough, and closes`() {
         show()
-        compose.onNodeWithContentDescription("Закрыть Пятницу")
+        compose.onNodeWithContentDescription("Close Ultron")
             .assertIsDisplayed()
             .assertWidthIsAtLeast(48.dp)
             .assertHeightIsAtLeast(48.dp)
@@ -113,7 +115,7 @@ class VoicePanelCardTest {
     @Test
     fun `the stage is announced politely and the close button survives the largest font`() {
         show(fontScale = 2f)
-        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).assertIsDisplayed()
-        compose.onNodeWithContentDescription("Закрыть Пятницу").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).onFirst().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Close Ultron").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
     }
 }

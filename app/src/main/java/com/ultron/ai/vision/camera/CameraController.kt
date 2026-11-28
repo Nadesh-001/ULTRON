@@ -94,6 +94,7 @@ class CameraController(private val context: Context) {
      * Toggles hardware torch / flash.
      */
     fun toggleFlash() {
+        if (_isFrontFacing.value) return
         val next = !_isFlashOn.value
         _isFlashOn.value = next
         camera?.cameraControl?.enableTorch(next)
@@ -106,6 +107,7 @@ class CameraController(private val context: Context) {
         _isFrontFacing.value = !_isFrontFacing.value
         if (_isFrontFacing.value) {
             _isFlashOn.value = false
+            camera?.cameraControl?.enableTorch(false)
         }
         // Re-bind with new lens via main thread
         android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -115,6 +117,12 @@ class CameraController(private val context: Context) {
 
     private fun bindCameraSafely(lifecycleOwner: LifecycleOwner, previewView: PreviewView) {
         val provider = cameraProvider ?: return
+        val currentPreview = preview ?: Preview.Builder().build().also {
+            it.setSurfaceProvider(previewView.surfaceProvider)
+        }.also { preview = it }
+        val currentCapture = imageCapture ?: ImageCapture.Builder()
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .build().also { imageCapture = it }
         val cameraSelector = if (_isFrontFacing.value) {
             CameraSelector.DEFAULT_FRONT_CAMERA
         } else {
@@ -125,10 +133,16 @@ class CameraController(private val context: Context) {
             camera = provider.bindToLifecycle(
                 lifecycleOwner,
                 cameraSelector,
-                preview,
-                imageCapture
+                currentPreview,
+                currentCapture
             )
-        } catch (_: Exception) {}
+            _isReady.value = true
+            if (_isFlashOn.value && !_isFrontFacing.value) {
+                camera?.cameraControl?.enableTorch(true)
+            }
+        } catch (_: Exception) {
+            _isReady.value = false
+        }
     }
 
     /**

@@ -53,6 +53,7 @@ fun ControlCenterUsageScreen(
 ) {
     val selectedTimeframe by viewModel.selectedTimeframe.collectAsStateWithLifecycle()
     val usage by viewModel.usageState.collectAsStateWithLifecycle()
+    val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -91,7 +92,7 @@ fun ControlCenterUsageScreen(
             }
         }
 
-        // --- 2. Billing Transparency Notice ---
+        // --- 2. Live API Telemetry & Rate-Limit Strip ---
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -100,34 +101,52 @@ fun ControlCenterUsageScreen(
                 .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
                 .padding(12.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = ArcAmber,
-                    modifier = Modifier.size(20.dp)
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "BILLING & CREDITS",
+                        text = "LIVE API TELEMETRY",
                         color = OnBackground,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Billing balance unavailable through API. Token totals below reflect locally tracked requests only.",
-                        color = OnSurfaceMuted,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
+                        text = telemetry.statusMessage,
+                        color = if (telemetry.isGroqConnected) SuccessGreen else ArcAmber,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ErrorStatCard(
+                        label = "REQUESTS",
+                        value = usage.totalRequests.toString(),
+                        accentColor = OnBackground,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ErrorStatCard(
+                        label = "AVG LATENCY",
+                        value = if (usage.avgLatencyMs > 0) "${usage.avgLatencyMs}ms" else "${telemetry.averageLatencyMs}ms",
+                        accentColor = ArcAmber,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ErrorStatCard(
+                        label = "RPM LEFT",
+                        value = if (telemetry.totalRpm > 0) "${telemetry.remainingRpm}/${telemetry.totalRpm}" else "--",
+                        accentColor = SuccessGreen,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
         }
 
-        // --- 3. Daily Token Usage Chart ---
+        // --- 3. Real-Time Token Usage Chart ---
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -143,7 +162,7 @@ fun ControlCenterUsageScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "DAILY TOKEN USAGE (LOCAL)",
+                        text = "REAL-TIME TOKEN USAGE",
                         color = OnBackground,
                         fontSize = 11.sp
                     )
@@ -155,15 +174,8 @@ fun ControlCenterUsageScreen(
                     )
                 }
 
-                val chartData = when (selectedTimeframe) {
-                    UsageTimeframe.TODAY -> listOf(14f, 22f, 18f, 35f, 29f, 44f, 38f)
-                    UsageTimeframe.SEVEN_DAYS -> listOf(62f, 78f, 54f, 91f, 84f, 103f, 96f)
-                    UsageTimeframe.THIRTY_DAYS -> listOf(48f, 66f, 72f, 85f, 60f, 94f, 103f)
-                    UsageTimeframe.CUSTOM -> listOf(30f, 45f, 60f, 52f, 74f, 88f, 92f)
-                }
-
                 TokenBarChart(
-                    values = chartData,
+                    values = usage.chartBuckets,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(130.dp)
@@ -187,26 +199,24 @@ fun ControlCenterUsageScreen(
                     fontSize = 11.sp
                 )
 
-                ModelConsumptionBar(
-                    modelId = "llama-3.3-70b-versatile",
-                    percentageText = "72% (74,268)",
-                    progress = 0.72f,
-                    barColor = UltronRed
-                )
-
-                ModelConsumptionBar(
-                    modelId = "llama-3.1-8b-instant",
-                    percentageText = "18% (18,567)",
-                    progress = 0.18f,
-                    barColor = CrimsonRed
-                )
-
-                ModelConsumptionBar(
-                    modelId = "llama-3.2-90b-vision-preview",
-                    percentageText = "10% (10,315)",
-                    progress = 0.10f,
-                    barColor = OnSurfaceMuted
-                )
+                if (usage.modelShares.isEmpty()) {
+                    Text(
+                        text = "No API calls recorded in this timeframe yet.",
+                        color = OnSurfaceMuted,
+                        fontSize = 12.sp
+                    )
+                } else {
+                    val palette = listOf(UltronRed, CrimsonRed, ArcAmber, SuccessGreen, OnSurfaceMuted)
+                    usage.modelShares.forEachIndexed { index, share ->
+                        val pct = (share.ratio * 100).toInt()
+                        ModelConsumptionBar(
+                            modelId = share.modelId,
+                            percentageText = "$pct% (${String.format("%,d", share.tokens)})",
+                            progress = share.ratio.coerceIn(0.02f, 1f),
+                            barColor = palette[index % palette.size]
+                        )
+                    }
+                }
             }
         }
 
@@ -263,6 +273,60 @@ fun ControlCenterUsageScreen(
                 }
             }
         }
+
+        // --- 6. Live API Request Feed ---
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .background(SurfaceDark)
+                .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
+                .padding(14.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "RECENT API REQUESTS (${usage.recentRecords.size})",
+                    color = OnBackground,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                if (usage.recentRecords.isEmpty()) {
+                    Text(
+                        text = "Send a chat, voice, or vision prompt to see live telemetry.",
+                        color = OnSurfaceMuted,
+                        fontSize = 12.sp
+                    )
+                } else {
+                    usage.recentRecords.take(8).forEach { rec ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = rec.modelId,
+                                    color = OnBackground,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Text(
+                                    text = "IN ${rec.inputTokens} • OUT ${rec.outputTokens} • ${rec.latencyMs}ms",
+                                    color = OnSurfaceMuted,
+                                    fontSize = 10.sp
+                                )
+                            }
+                            Text(
+                                text = if (rec.isSuccess) "${rec.httpStatus} OK" else "ERR ${rec.httpStatus}",
+                                color = if (rec.isSuccess) SuccessGreen else UltronRed,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -272,7 +336,7 @@ private fun TokenBarChart(
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
-        val maxVal = values.maxOrNull() ?: 1f
+        val maxVal = (values.maxOrNull() ?: 1f).coerceAtLeast(1f)
         val count = values.size
         val barWidth = 24.dp.toPx()
         val spacing = (size.width - (count * barWidth)) / (count + 1)

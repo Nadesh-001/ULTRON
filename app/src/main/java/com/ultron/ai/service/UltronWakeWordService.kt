@@ -303,8 +303,8 @@ class UltronWakeWordService : Service() {
         val engine = get<com.ultron.ai.core.modes.ModeEngine>(com.ultron.ai.core.modes.ModeEngine::class.java)
         val commands = get<CommandExecutor>(CommandExecutor::class.java)
         links = LinkWatcher(this, scope, AndroidPhoneLinks(this)) { trigger, value, connected ->
-            val said = engine.onLink(trigger, value, connected, russian = true) { step ->
-                (commands.execute(step, russian = true) as? CommandExecutor.Outcome.Reply)?.text.orEmpty()
+            val said = engine.onLink(trigger, value, connected, russian = false) { step ->
+                (commands.execute(step, russian = false) as? CommandExecutor.Outcome.Reply)?.text.orEmpty()
             } ?: return@LinkWatcher
             val ownerIsThere = trigger == com.ultron.ai.core.modes.Trigger.BLUETOOTH && connected
             if (ownerIsThere) conversation.announce(said, listenAfter = false) else notifyModeResult(this, said)

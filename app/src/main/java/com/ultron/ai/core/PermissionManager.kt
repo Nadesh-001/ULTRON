@@ -197,7 +197,6 @@ class PermissionManager(
             "CALL_PHONE"           to Manifest.permission.CALL_PHONE,
             "ACCESS_FINE_LOCATION" to Manifest.permission.ACCESS_FINE_LOCATION,
             "ACCESS_COARSE_LOCATION" to Manifest.permission.ACCESS_COARSE_LOCATION,
-            "SEND_SMS"             to Manifest.permission.SEND_SMS,
             "READ_CALENDAR"        to Manifest.permission.READ_CALENDAR,
             "WRITE_CALENDAR"       to Manifest.permission.WRITE_CALENDAR,
             "BLUETOOTH_CONNECT"    to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)

@@ -48,6 +48,7 @@ class VisionViewModel(
      * Captures a frame from CameraX, runs on-device ML Kit detection, and initiates Vision AI analysis.
      */
     fun captureAndAnalyze(onSuccess: () -> Unit) {
+        if (state.value.isAnalyzing) return
         viewModelScope.launch {
             try {
                 contextManager.setAnalyzing(true)
@@ -203,9 +204,7 @@ class VisionViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        activeAnalysisJob?.cancel()
         cameraController.stopCamera()
-        textRecognitionService.close()
-        barcodeScanner.close()
-        translationService.close()
     }
 }

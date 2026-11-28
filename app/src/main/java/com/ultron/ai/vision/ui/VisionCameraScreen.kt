@@ -448,7 +448,7 @@ fun VisionCameraScreen(
                     .clip(CircleShape)
                     .background(SurfaceVariant)
                     .border(3.dp, UltronRed, CircleShape)
-                    .clickable {
+                    .clickable(enabled = hasCameraPermission && !state.isAnalyzing) {
                         viewModel.captureAndAnalyze {
                             onNavigateToChat()
                         }

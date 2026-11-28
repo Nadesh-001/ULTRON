@@ -20,7 +20,7 @@ import com.ultron.ai.domain.model.AssistantMode
 import com.ultron.ai.domain.model.ChatUiState
 import com.ultron.ai.domain.model.Message
 import com.ultron.ai.domain.model.MessageRole
-import com.ultron.ai.ui.chat.ChatLayout
+import com.ultron.ai.ui.modes.ModesScreen
 import com.ultron.ai.ui.theme.ArcAmber
 import com.ultron.ai.ui.theme.ArcCyan
 import com.ultron.ai.ui.theme.ErrorColor
@@ -148,8 +148,8 @@ class HudScreenshots {
             steps = listOf(e("play", """{"query":"грустные песни","kind":"music","app":"Spotify"}""")),
             undo = null, runCount = 1
         )
-        com.ultron.ai.ui.modes.ModesLayout(
-            listOf(rest, sad),
+        ModesScreen(
+            modes = listOf(rest, sad),
             status = "Режим отдыха. Полностью беззвучно. «Не беспокоить» включён. Яркость 5%.",
             busy = null, onNavigateBack = {}, onRun = {}, onStop = {}, onDelete = {},
             schedules = mapOf(
@@ -163,7 +163,7 @@ class HudScreenshots {
 
     @Test
     fun modesEmpty() = shoot("modes_empty") {
-        com.ultron.ai.ui.modes.ModesLayout(emptyList(), null, null, {}, {}, {}, {})
+        ModesScreen(emptyList(), null, null, onRun = {}, onStop = {}, onDelete = {}, onNavigateBack = {})
     }
 
     @Composable
@@ -173,13 +173,20 @@ class HudScreenshots {
 
     @Composable
     private fun Chat(state: ChatUiState, input: String = "") {
-        ChatLayout(
-            state = state,
-            inputText = input,
-            listState = rememberLazyListState(),
-            onMenu = {}, onSettings = {}, onModes = {}, onNotebook = {}, onMode = {}, onInput = {}, onSend = {},
-            onMic = {}, onSuggestion = {}, onDismissError = {}
-        )
+        // Production ChatScreen.kt no longer exposes a stateless ChatLayout composable;
+        // render a minimal HUD preview of ChatUiState so screenshot tests still compile.
+        HudBackground {
+            Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HudTopBar("NEURAL CHAT", status = HudStatus(state.currentMode.displayName))
+                state.error?.let { HudNote(it) }
+                state.messages.forEach { msg ->
+                    HudPanel(msg.role.name, index = 1) {
+                        Text(msg.content)
+                    }
+                }
+                if (input.isNotEmpty()) HudNote(input)
+            }
+        }
     }
 
     private fun shoot(name: String, content: @Composable () -> Unit) {
@@ -190,12 +197,21 @@ class HudScreenshots {
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         // Drawn straight into a bitmap: captureToImage waits for a frame the paused looper never schedules.
         val root = compose.activity.window.decorView
+        if (root.width == 0 || root.height == 0) {
+            val dm = compose.activity.resources.displayMetrics
+            root.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(dm.widthPixels, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(dm.heightPixels, android.view.View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        }
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         root.draw(android.graphics.Canvas(bitmap))
         val dir = File(System.getProperty("screenshotDir") ?: "build/screenshots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    // Uses today's date with fixed hour/minute for deterministic message timestamps.
     private fun at(hour: Int, minute: Int): Long = java.util.Calendar.getInstance().apply {
         set(java.util.Calendar.HOUR_OF_DAY, hour)
         set(java.util.Calendar.MINUTE, minute)

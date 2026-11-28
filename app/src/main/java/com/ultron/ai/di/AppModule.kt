@@ -68,7 +68,30 @@ val appModule = module {
     }
 
     // Network
-    single { GroqApiService.create() }
+    single {
+        GroqApiService.create().apply {
+            val monitor = get<com.ultron.ai.controlcenter.health.ModelHealthMonitor>()
+            val tracker = get<com.ultron.ai.controlcenter.usage.UsageTracker>()
+            val telemetryScope = kotlinx.coroutines.CoroutineScope(
+                kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+            )
+            telemetryListener = { event ->
+                monitor.recordApiTelemetry(event)
+                telemetryScope.launch {
+                    tracker.recordUsage(
+                        modelId = event.modelId,
+                        inputTokens = event.inputTokens,
+                        outputTokens = event.outputTokens,
+                        latencyMs = event.latencyMs,
+                        httpStatus = event.httpStatus,
+                        isSuccess = event.isSuccess,
+                        isFailover = event.isFailover,
+                        errorMessage = event.errorMessage
+                    )
+                }
+            }
+        }
+    }
     single { LazuriApiService.create() }
     single { WeatherApiService.create() }
     single { NearbyPlacesService.create() }
@@ -252,6 +275,14 @@ val appModule = module {
         )
     }
     viewModel { com.ultron.ai.ui.diagnostics.DiagnosticsViewModel(get()) }
+    viewModel {
+        com.ultron.ai.ui.voice.VoiceAssistantViewModel(
+            voiceInput = get(),
+            commands = get(),
+            sendMessage = get(),
+            appContext = androidContext()
+        )
+    }
     viewModel { com.ultron.ai.ui.modes.ModesViewModel(get(), get(), get()) }
     single { com.ultron.ai.ui.notebook.NotebookInbox() }
     viewModel { com.ultron.ai.ui.settings.TransferViewModel(androidContext(), get(), get(), get()) }

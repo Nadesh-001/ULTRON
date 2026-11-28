@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="ULTRON — Autonomous AI Assistant for Android" width="100%">
+<h1>ULTRON</h1>
 
 <br>
 
@@ -153,7 +153,7 @@ ULTRON/
 │   └── vision/                     # CameraX controller, ML Kit OCR/Barcode/Translate, ImageProcessor & Vision VQA UI
 ├── app/src/test/java/              # 91 JUnit/MockK/Turbine/Robolectric test suites
 ├── config/detekt/                  # Detekt rules & baseline
-├── docs/                           # Architecture docs, banner/icon SVGs, screen previews
+├── docs/                           # Architecture docs & screen previews
 ├── keystore/                       # Local signing guide (keys strictly gitignored)
 ├── build_apk.bat                   # Windows one-click debug APK build helper
 ├── CHANGELOG.md                    # Complete version release history

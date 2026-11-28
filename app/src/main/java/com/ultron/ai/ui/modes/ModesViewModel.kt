@@ -65,12 +65,48 @@ class ModesViewModel(
     /** Opens the screen that writes the mode to an NFC tag. */
     fun tag(mode: Mode) = act(mode, CommandResult.Mode.Tag(mode.id))
 
-    private fun act(mode: Mode, request: CommandResult.Mode) {
-        _busy.value = mode.id
+    fun createMode(name: String, description: String) {
+        val cleanName = name.trim()
+        val cleanDesc = description.trim()
+        if (cleanName.isBlank() || cleanDesc.isBlank()) {
+            _status.value = "Enter both a mode name and what it should do."
+            return
+        }
+        _busy.value = CREATING_ID
         viewModelScope.launch {
-            val outcome = commands.execute(request, russian = true)
+            val outcome = commands.execute(
+                CommandResult.Mode.Create(cleanName, cleanDesc),
+                russian = false
+            )
             _status.value = (outcome as? CommandExecutor.Outcome.Reply)?.text
             _busy.value = null
         }
+    }
+
+    fun addStep(mode: Mode, stepDescription: String) {
+        val cleanStep = stepDescription.trim()
+        if (cleanStep.isBlank()) return
+        act(mode, CommandResult.Mode.AddTo("${mode.name}: $cleanStep"))
+    }
+
+    fun scheduleMode(mode: Mode, exit: Boolean, hour: Int, minute: Int, daysMask: Int) {
+        act(mode, CommandResult.Mode.Schedule(mode.id, exit, hour, minute, daysMask))
+    }
+
+    fun clearStatus() {
+        _status.value = null
+    }
+
+    private fun act(mode: Mode, request: CommandResult.Mode) {
+        _busy.value = mode.id
+        viewModelScope.launch {
+            val outcome = commands.execute(request, russian = false)
+            _status.value = (outcome as? CommandExecutor.Outcome.Reply)?.text
+            _busy.value = null
+        }
+    }
+
+    companion object {
+        const val CREATING_ID = "__creating__"
     }
 }

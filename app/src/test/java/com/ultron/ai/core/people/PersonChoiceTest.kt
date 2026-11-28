@@ -19,25 +19,25 @@ class PersonChoiceTest {
 
     @Test
     fun `name and surname spelled in cyrillic pick the one contact`() {
-        // Whisper writes what it hears; the phone book is in Latin letters.
-        val r = PeopleResolver.resolve("Фердавс Гетисбург", both)
+        // Phonetic spelling against Latin phone-book entry.
+        val r = PeopleResolver.resolve("Firdavs Getisburg", both)
         assertEquals(PeopleResolver.Result.Found(gettysburg), r)
     }
 
     @Test
     fun `the first name alone still asks which one`() {
-        assertTrue(PeopleResolver.resolve("Фердавсу", both) is PeopleResolver.Result.Ambiguous)
+        assertTrue(PeopleResolver.resolve("Firdavsu", both) is PeopleResolver.Result.Ambiguous)
     }
 
     @Test
     fun `an answer to which one is matched against those named only`() {
-        assertEquals(gettysburg, PeopleDirectory.pick("Фердавс, Гетисбург.", both))
-        assertEquals(gettysburg, PeopleDirectory.pick("Гетисбург", both))
-        assertEquals(yakubov, PeopleDirectory.pick("Якубов", both))
-        assertEquals(gettysburg, PeopleDirectory.pick("второй", both))
-        assertEquals(yakubov, PeopleDirectory.pick("первого", both))
-        assertNull("names neither", PeopleDirectory.pick("включи музыку", both))
-        assertNull("names both equally", PeopleDirectory.pick("Фердавс", both))
+        assertEquals(gettysburg, PeopleDirectory.pick("Firdavs, Gettysburg.", both))
+        assertEquals(gettysburg, PeopleDirectory.pick("Gettysburg", both))
+        assertEquals(yakubov, PeopleDirectory.pick("Yakubov", both))
+        assertEquals(gettysburg, PeopleDirectory.pick("second", both))
+        assertEquals(yakubov, PeopleDirectory.pick("first", both))
+        assertNull("names neither", PeopleDirectory.pick("play music", both))
+        assertNull("names both equally", PeopleDirectory.pick("Firdavs", both))
     }
 
     @Test
@@ -48,17 +48,17 @@ class PersonChoiceTest {
         val people = PeopleDirectory(contacts, device) { now }
         val sent = mutableListOf<String>()
 
-        people.ask(both) { sent += it.name; "Готово для ${it.name}" }
-        assertEquals("Готово для Firdavs Gettysburg", people.answerPending("Гетисбург"))
-        assertNull("one answer only", people.answerPending("Гетисбург"))
+        people.ask(both) { sent += it.name; "Done for ${it.name}" }
+        assertEquals("Done for Firdavs Gettysburg", people.answerPending("Gettysburg"))
+        assertNull("one answer only", people.answerPending("Gettysburg"))
 
         people.ask(both) { sent += it.name; "x" }
-        assertNull("something else closes the question", people.answerPending("включи музыку"))
-        assertNull(people.answerPending("Якубов"))
+        assertNull("something else closes the question", people.answerPending("play music"))
+        assertNull(people.answerPending("Yakubov"))
 
         people.ask(both) { sent += it.name; "x" }
         now += PeopleDirectory.CHOICE_TTL_MS + 1
-        assertNull("too late", people.answerPending("Якубов"))
+        assertNull("too late", people.answerPending("Yakubov"))
         assertEquals(listOf("Firdavs Gettysburg"), sent)
     }
 }

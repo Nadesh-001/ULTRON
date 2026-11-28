@@ -42,6 +42,25 @@ class GroqApiService private constructor(
     private val json: Json
 ) {
 
+    data class ApiUsageTelemetry(
+        val modelId: String,
+        val inputTokens: Int,
+        val outputTokens: Int,
+        val latencyMs: Long,
+        val httpStatus: Int,
+        val isSuccess: Boolean,
+        val isFailover: Boolean = false,
+        val errorMessage: String? = null,
+        val remainingRpm: Int? = null,
+        val totalRpm: Int? = null,
+        val remainingTpm: Int? = null,
+        val totalTpm: Int? = null,
+        val resetSeconds: Int? = null
+    )
+
+    @Volatile
+    var telemetryListener: ((ApiUsageTelemetry) -> Unit)? = null
+
     companion object {
         private const val BASE_URL = "https://api.groq.com/openai/v1/chat/completions"
         private const val WHISPER_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
@@ -114,12 +133,39 @@ class GroqApiService private constructor(
             .post(requestBody)
             .build()
 
-        return streamed(httpRequest) { reader ->
+        val startedAt = System.currentTimeMillis()
+        val estInputTokens = (messages.sumOf { it.content.length } / 4).coerceAtLeast(1)
+        var measuredInput = 0
+        var measuredOutput = 0
+        var outputChars = 0
+
+        return streamed(httpRequest, model = model, startedAt = startedAt, onUsage = {
+            ApiUsageTelemetry(
+                modelId = model,
+                inputTokens = if (measuredInput > 0) measuredInput else estInputTokens,
+                outputTokens = if (measuredOutput > 0) measuredOutput else (outputChars / 4).coerceAtLeast(if (outputChars > 0) 1 else 0),
+                latencyMs = (System.currentTimeMillis() - startedAt).coerceAtLeast(1),
+                httpStatus = 200,
+                isSuccess = true
+            )
+        }) { reader ->
             val toolCalls = ToolCallAssembler()
             for (data in events(reader)) {
+                runCatching {
+                    val obj = json.parseToJsonElement(data).jsonObject
+                    val usageObj = obj["usage"]?.jsonObject
+                        ?: obj["x_groq"]?.jsonObject?.get("usage")?.jsonObject
+                    usageObj?.let { u ->
+                        u["prompt_tokens"]?.jsonPrimitive?.content?.toIntOrNull()?.let { measuredInput = it }
+                        u["completion_tokens"]?.jsonPrimitive?.content?.toIntOrNull()?.let { measuredOutput = it }
+                    }
+                }
                 val delta = json.decodeFromString(ChatCompletionChunk.serializer(), data)
                     .choices.firstOrNull()?.delta ?: continue
-                delta.content?.takeIf { it.isNotEmpty() }?.let { send(ChatEvent.Text(it)) }
+                delta.content?.takeIf { it.isNotEmpty() }?.let {
+                    outputChars += it.length
+                    send(ChatEvent.Text(it))
+                }
                 delta.toolCalls?.let { toolCalls.add(it) }
             }
             toolCalls.calls().takeIf { it.isNotEmpty() }?.let { send(ChatEvent.ToolCalls(it)) }
@@ -132,19 +178,49 @@ class GroqApiService private constructor(
      * call is cancelled too, so a stalled socket isn't left reading for up
      * to the two-minute timeout. The response is closed on every path.
      */
-    private fun <T> streamed(request: Request, read: suspend ProducerScope<T>.(BufferedReader) -> Unit): Flow<T> =
+    private fun <T> streamed(
+        request: Request,
+        model: String = "unknown",
+        startedAt: Long = System.currentTimeMillis(),
+        onUsage: (() -> ApiUsageTelemetry)? = null,
+        read: suspend ProducerScope<T>.(BufferedReader) -> Unit
+    ): Flow<T> =
         channelFlow {
             val call = client.newCall(request)
             val reading = launch(Dispatchers.IO) {
                 try {
                     call.execute().use { response ->
-                        if (!response.isSuccessful) throw failure(response)
+                        if (!response.isSuccessful) {
+                            val err = failure(response)
+                            emitTelemetry(response, model, startedAt, isSuccess = false, errorMessage = err.message)
+                            throw err
+                        }
                         val body = response.body ?: throw GroqApiException(code = 0, message = "Empty response body")
                         body.charStream().buffered().use { read(it) }
+                        val base = onUsage?.invoke() ?: ApiUsageTelemetry(
+                            modelId = model,
+                            inputTokens = 0,
+                            outputTokens = 0,
+                            latencyMs = (System.currentTimeMillis() - startedAt).coerceAtLeast(1),
+                            httpStatus = response.code,
+                            isSuccess = true
+                        )
+                        emitTelemetry(response, model, startedAt, base = base, isSuccess = true)
                     }
                 } catch (e: IOException) {
                     // Our own cancel breaks the read; that is the caller leaving, not a network error.
                     if (call.isCanceled()) throw CancellationException("Request cancelled").apply { initCause(e) }
+                    telemetryListener?.invoke(
+                        ApiUsageTelemetry(
+                            modelId = model,
+                            inputTokens = 0,
+                            outputTokens = 0,
+                            latencyMs = (System.currentTimeMillis() - startedAt).coerceAtLeast(1),
+                            httpStatus = 0,
+                            isSuccess = false,
+                            errorMessage = e.message
+                        )
+                    )
                     throw e
                 }
             }
@@ -154,6 +230,54 @@ class GroqApiService private constructor(
                 call.cancel()
             }
         }
+
+    private fun emitTelemetry(
+        response: Response,
+        model: String,
+        startedAt: Long,
+        base: ApiUsageTelemetry? = null,
+        isSuccess: Boolean,
+        errorMessage: String? = null
+    ) {
+        val remRpm = response.header("x-ratelimit-remaining-requests")?.toIntOrNull()
+        val totRpm = response.header("x-ratelimit-limit-requests")?.toIntOrNull()
+        val remTpm = response.header("x-ratelimit-remaining-tokens")?.toIntOrNull()
+        val totTpm = response.header("x-ratelimit-limit-tokens")?.toIntOrNull()
+        val resetSec = parseResetSeconds(
+            response.header("x-ratelimit-reset-requests")
+                ?: response.header("x-ratelimit-reset-tokens")
+        )
+        val latency = (System.currentTimeMillis() - startedAt).coerceAtLeast(1)
+        val event = (base ?: ApiUsageTelemetry(
+            modelId = model,
+            inputTokens = 0,
+            outputTokens = 0,
+            latencyMs = latency,
+            httpStatus = response.code,
+            isSuccess = isSuccess,
+            errorMessage = errorMessage
+        )).copy(
+            httpStatus = response.code,
+            latencyMs = latency,
+            isSuccess = isSuccess,
+            errorMessage = errorMessage,
+            remainingRpm = remRpm,
+            totalRpm = totRpm,
+            remainingTpm = remTpm,
+            totalTpm = totTpm,
+            resetSeconds = resetSec
+        )
+        telemetryListener?.invoke(event)
+    }
+
+    private fun parseResetSeconds(raw: String?): Int? {
+        if (raw.isNullOrBlank()) return null
+        val m = Regex("""(?:(\d+)m)?(?:([\d.]+)s)?(?:(\d+)ms)?""").matchEntire(raw.trim()) ?: return null
+        val mins = m.groupValues[1].toIntOrNull() ?: 0
+        val secs = m.groupValues[2].toDoubleOrNull()?.toInt() ?: 0
+        val ms = m.groupValues[3].toIntOrNull() ?: 0
+        return (mins * 60 + secs + if (ms > 0 && mins == 0 && secs == 0) 1 else 0).takeIf { it > 0 }
+    }
 
     /**
      * Sends [request] and reads the reply with [read], cancelling the HTTP
@@ -196,7 +320,9 @@ class GroqApiService private constructor(
                     JsonObject(mapOf(
                         "type" to JsonPrimitive("image_url"),
                         "image_url" to JsonObject(mapOf(
-                            "url" to JsonPrimitive("data:image/png;base64,$imageBase64")
+                            "url" to JsonPrimitive(
+                                "data:${if (imageBase64.startsWith("iVBOR")) "image/png" else "image/jpeg"};base64,$imageBase64"
+                            )
                         ))
                     ))
                 ))
@@ -219,11 +345,27 @@ class GroqApiService private constructor(
             .post(requestBody)
             .build()
 
-        return streamed(httpRequest) { reader ->
+        val startedAt = System.currentTimeMillis()
+        var outputChars = 0
+        val estInputTokens = (prompt.length / 4).coerceAtLeast(1) + 256
+
+        return streamed(httpRequest, model = model, startedAt = startedAt, onUsage = {
+            ApiUsageTelemetry(
+                modelId = model,
+                inputTokens = estInputTokens,
+                outputTokens = (outputChars / 4).coerceAtLeast(if (outputChars > 0) 1 else 0),
+                latencyMs = (System.currentTimeMillis() - startedAt).coerceAtLeast(1),
+                httpStatus = 200,
+                isSuccess = true
+            )
+        }) { reader ->
             for (data in events(reader)) {
                 val choices = json.parseToJsonElement(data).jsonObject["choices"]?.jsonArray ?: continue
                 val delta = choices.firstOrNull()?.jsonObject?.get("delta")?.jsonObject
-                delta?.get("content")?.jsonPrimitive?.content?.let { send(it) }
+                delta?.get("content")?.jsonPrimitive?.content?.let {
+                    outputChars += it.length
+                    send(it)
+                }
             }
         }
     }

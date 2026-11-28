@@ -1,111 +1,91 @@
 package com.ultron.ai.ui.chat.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.ultron.ai.domain.model.Message
 import com.ultron.ai.domain.model.MessageRole
+import com.ultron.ai.ui.theme.AssistantBubble
 import com.ultron.ai.ui.theme.OnBackground
-import com.ultron.ai.ui.theme.OnSurfaceMuted
-import com.ultron.ai.ui.theme.Outline
 import com.ultron.ai.ui.theme.OutlineVariant
-import com.ultron.ai.ui.theme.SurfaceContainer
-import com.ultron.ai.ui.theme.SurfaceContainerHigh
+import com.ultron.ai.ui.theme.SpaceMono
+import com.ultron.ai.ui.theme.ULTRONTypography
 import com.ultron.ai.ui.theme.UltronRed
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.ultron.ai.ui.theme.UserBubble
+import com.ultron.ai.ui.theme.agentAccentColor
 
 /**
- * Cinematic dark-metallic message bubbles matching the ULTRON HTML Chat Interface specification.
- * - Operator messages: Right-aligned, dark metallic with hairline steel borders.
- * - Ultron messages: Left-aligned, obsidian containers with crimson accents, live streaming indicators,
- *   and neural core telemetry readouts.
+ * Chat message bubble (v3 layout, UltronRed palette).
+ * User bubble: right-aligned [UserBubble], no border.
+ * Assistant bubble: left-aligned [AssistantBubble] with [OutlineVariant] hairline border and agent dot.
  */
 @Composable
 fun MessageBubble(
     message: Message,
     modifier: Modifier = Modifier
 ) {
-    if (message.role == MessageRole.USER) {
-        UserMessageBubble(message, modifier)
-    } else {
-        UltronMessageBubble(message, modifier)
-    }
-}
+    val isUser = message.role == MessageRole.USER
+    val agentName = if (isUser) null else "ULTRON"
 
-@Composable
-private fun UserMessageBubble(
-    message: Message,
-    modifier: Modifier = Modifier
-) {
-    val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    val timeString = timeFormat.format(Date(message.timestamp))
-
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Bottom
     ) {
-        // Operator Header
-        Text(
-            text = "OPERATOR // $timeString",
-            fontSize = 11.sp,
-            color = OnSurfaceMuted,
-            letterSpacing = 0.8.sp
-        )
+        if (!isUser) {
+            AgentDot(agentName = agentName ?: "ULTRON")
+        }
 
-        // Bubble Container
-        SelectionContainer {
+        Column(
+            modifier = Modifier.widthIn(max = 300.dp),
+            horizontalAlignment = if (isUser) Alignment.End else Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            if (!isUser && agentName != null) {
+                Text(
+                    text = agentName,
+                    style = ULTRONTypography.labelSmall.copy(fontFamily = SpaceMono),
+                    color = agentAccentColor(agentName)
+                )
+            }
+
+            val shape = RoundedCornerShape(
+                topStart = 14.dp,
+                topEnd = 14.dp,
+                bottomEnd = if (isUser) 2.dp else 14.dp,
+                bottomStart = if (isUser) 14.dp else 2.dp
+            )
+
             Box(
                 modifier = Modifier
-                    .widthIn(max = 320.dp)
-                    .background(
-                        color = SurfaceContainerHigh,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = Outline,
-                        shape = RoundedCornerShape(12.dp)
+                    .clip(shape)
+                    .background(if (isUser) UserBubble else AssistantBubble)
+                    .then(
+                        if (!isUser) Modifier.border(1.dp, OutlineVariant, shape)
+                        else Modifier
                     )
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Text(
                     text = message.content,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
+                    style = ULTRONTypography.bodyMedium,
                     color = OnBackground
                 )
             }
@@ -114,159 +94,12 @@ private fun UserMessageBubble(
 }
 
 @Composable
-private fun UltronMessageBubble(
-    message: Message,
-    modifier: Modifier = Modifier
-) {
-    val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-    val timeString = timeFormat.format(Date(message.timestamp))
-    val isStreaming = message.isStreaming
-
-    val infiniteTransition = rememberInfiniteTransition(label = "UltronStream")
-    val dotAlpha1 by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 600, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "dot1"
+private fun AgentDot(agentName: String) {
+    Box(
+        modifier = Modifier
+            .padding(end = 8.dp, bottom = 2.dp)
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(agentAccentColor(agentName).takeIf { it != UltronRed } ?: UltronRed)
     )
-    val dotAlpha2 by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "dot2"
-    )
-    val dotAlpha3 by infiniteTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "dot3"
-    )
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        // Ultron Core Header
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            // Reactor Avatar Node
-            Box(
-                modifier = Modifier
-                    .size(18.dp)
-                    .background(UserBubble, CircleShape)
-                    .border(1.dp, UltronRed, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .background(UltronRed, CircleShape)
-                )
-            }
-
-            Text(
-                text = if (isStreaming) "ULTRON // STREAMING" else "ULTRON // CORE",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = UltronRed,
-                letterSpacing = 0.8.sp
-            )
-
-            Text(
-                text = timeString,
-                fontSize = 11.sp,
-                color = OnSurfaceMuted
-            )
-        }
-
-        // Message Card
-        SelectionContainer {
-            Box(
-                modifier = Modifier
-                    .widthIn(max = 340.dp)
-                    .background(
-                        color = SurfaceContainer,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = if (isStreaming) UltronRed else UserBubble,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = message.content,
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = OnBackground
-                    )
-
-                    // Streaming Synthesizing Bar
-                    if (isStreaming) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(top = 2.dp)
-                        ) {
-                            Box(modifier = Modifier.size(5.dp).background(UltronRed.copy(alpha = dotAlpha1), CircleShape))
-                            Box(modifier = Modifier.size(5.dp).background(UltronRed.copy(alpha = dotAlpha2), CircleShape))
-                            Box(modifier = Modifier.size(5.dp).background(UltronRed.copy(alpha = dotAlpha3), CircleShape))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "SYNTHESIZING TOKENS",
-                                fontSize = 10.sp,
-                                color = OnSurfaceMuted,
-                                letterSpacing = 1.sp
-                            )
-                        }
-                    }
-
-                    // Telemetry Footer
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp)
-                            .border(width = 0.5.dp, color = OutlineVariant)
-                            .padding(top = 6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "CPU: 18% LOAD",
-                                fontSize = 10.sp,
-                                color = OnSurfaceMuted,
-                                letterSpacing = 0.6.sp
-                            )
-                            Text(
-                                text = "STATUS: OPTIMAL",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = UltronRed,
-                                letterSpacing = 0.6.sp
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
 }

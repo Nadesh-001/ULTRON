@@ -31,62 +31,62 @@ class NameHintsTest {
 
     @Test
     fun `the prompt stays short enough for Whisper`() {
-        val letters = "абвгдежзиклмнопрст"
+        val letters = "abcdefghijklmnoprst"
         val n = letters.length
-        val many = (0 until 300).map { "Нам" + letters[it % n] + letters[it / n % n] }
+        val many = (0 until 300).map { "Nam" + letters[it % n] + letters[it / n % n] }
         assertTrue(NameHints.prompt(many)!!.length <= 460)
     }
 
     @Test
     fun `whisper repeating its prompt is not something said`() {
-        val prompt = "Аброр, Абдулазиз, Фирдавс, Милана."
-        assertTrue(NameHints.isEcho("Аброр, Абдулазиз, Фирдавс.", prompt))
-        assertFalse(NameHints.isEcho("Позвони Аброру", prompt))
-        assertFalse(NameHints.isEcho("Фирдавс", prompt))
-        assertFalse(NameHints.isEcho("Аброр Абдулазиз Фирдавс", null))
+        val prompt = "Abror, Abdulaziz, Firdavs, Milana."
+        assertTrue(NameHints.isEcho("Abror, Abdulaziz, Firdavs.", prompt))
+        assertFalse(NameHints.isEcho("Call Abror", prompt))
+        assertFalse(NameHints.isEcho("Firdavs", prompt))
+        assertFalse(NameHints.isEcho("Abror Abdulaziz Firdavs", null))
     }
 }
 
 class TurkicNamesTest {
 
     private val book = listOf(
-        Contact("Аброр", "1"), Contact("Абдулазиз", "2"), Contact("Фирдавс", "3"),
-        Contact("Марина", "4"), Contact("Shoxrux Karimov", "5")
+        Contact("Abror", "1"), Contact("Abdulaziz", "2"), Contact("Firdavs", "3"),
+        Contact("Marina", "4"), Contact("Shokhrukh Karimov", "5")
     )
 
     private fun match(query: String) = ContactMatcher.findBest(query, book)?.name
 
     @Test
     fun `case endings on Turkic names`() {
-        assertEquals("Аброр", match("Аброру"))
-        assertEquals("Абдулазиз", match("Абдулазизу"))
-        assertEquals("Фирдавс", match("Фирдавса"))
-        assertEquals("Shoxrux Karimov", match("Шохруху"))
+        assertEquals("Abror", match("Abroru"))
+        assertEquals("Abdulaziz", match("Abdulazizu"))
+        assertEquals("Firdavs", match("Firdavsa"))
+        assertEquals("Shokhrukh Karimov", match("Shohruhu"))
     }
 
     @Test
     fun `a name split in two by the recogniser`() {
-        assertEquals("Абдулазиз", match("Абдул Азиз"))
-        assertEquals("Абдулазиз", match("абдул-азизу"))
+        assertEquals("Abdulaziz", match("Abdul Aziz"))
+        assertEquals("Abdulaziz", match("abdul-azizu"))
     }
 
     @Test
     fun `near spellings match, below any real match`() {
-        assertEquals("Фирдавс", match("Фирдаусу"))
-        assertEquals("Аброр", match("Аврор"))
-        assertEquals(ContactMatcher.FUZZY, ContactMatcher.ranked("Фирдаус", book) { it.name }.first().second)
+        assertEquals("Firdavs", match("Firdausu"))
+        assertEquals("Abror", match("Avror"))
+        assertEquals(ContactMatcher.FUZZY, ContactMatcher.ranked("Firdaus", book) { it.name }.first().second)
     }
 
     @Test
     fun `a near spelling alone is asked about, not called`() {
-        val people = listOf(Person("Марина", emptyList()), Person("Иван", emptyList()))
-        val r = PeopleResolver.resolve("Мадине", people)
-        assertEquals(listOf("Марина"), (r as PeopleResolver.Result.Ambiguous).candidates.map { it.name })
-        assertTrue(PeopleResolver.resolve("Марине", people) is PeopleResolver.Result.Found)
+        val people = listOf(Person("Marina", emptyList()), Person("Ivan", emptyList()))
+        val r = PeopleResolver.resolve("Madina", people)
+        assertEquals(listOf("Marina"), (r as PeopleResolver.Result.Ambiguous).candidates.map { it.name })
+        assertTrue(PeopleResolver.resolve("Marine", people) is PeopleResolver.Result.Found)
     }
 
     @Test
     fun `short names are not guessed`() {
-        assertNull(ContactMatcher.findBest("Маша", listOf(Contact("Миша", "1"))))
+        assertNull(ContactMatcher.findBest("Masha", listOf(Contact("Misha", "1"))))
     }
 }

@@ -18,50 +18,49 @@ class WakeWordDetectionTest {
 
     @Test
     fun `detects the wake word in a final result`() {
-        assertTrue(engine.containsWakePhrase(finalResult("фрайдей")))
-        assertTrue(engine.containsWakePhrase(finalResult("привет фрайдей")))
+        assertTrue(engine.containsWakePhrase(finalResult("ultron")))
+        assertTrue(engine.containsWakePhrase(finalResult("hey ultron")))
     }
 
     @Test
     fun `detects the wake word in a partial result`() {
         // Partials are what make detection feel instant — they arrive before
         // the utterance is finished.
-        assertTrue(engine.containsWakePhrase(partialResult("фрайди")))
-        assertTrue(engine.containsWakePhrase(partialResult("окей пятница")))
+        assertTrue(engine.containsWakePhrase(partialResult("altron")))
+        assertTrue(engine.containsWakePhrase(partialResult("ok ultron")))
     }
 
     @Test
     fun `matching is case insensitive`() {
-        assertTrue(engine.containsWakePhrase(finalResult("ФРАЙДЕЙ")))
-        assertTrue(engine.containsWakePhrase(finalResult("Окей Пятница")))
+        assertTrue(engine.containsWakePhrase(finalResult("ULTRON")))
+        assertTrue(engine.containsWakePhrase(finalResult("Hey Ultron")))
     }
 
     @Test
     fun `bare russian name wakes the assistant`() {
-        // Both names are first-class wake words: "ULTRON" and "Пятница".
-        assertTrue(engine.containsWakePhrase(finalResult("пятница")))
-        assertTrue(engine.containsWakePhrase(finalResult("пятница открой камеру")))
+        // First-class wake words: "ultron" and Tanglish/English attention prefixes.
+        assertTrue(engine.containsWakePhrase(finalResult("ultron")))
+        assertTrue(engine.containsWakePhrase(finalResult("ultron open the camera")))
     }
 
     @Test
     fun `the weekday used mid sentence still does not trigger`() {
-        // "пятница" doubles as the ordinary word for the day, so it only
-        // counts when it opens the utterance — otherwise ordinary talk about
-        // ULTRON would wake the assistant.
-        assertFalse(engine.containsWakePhrase(finalResult("встретимся в пятницу")))
-        assertFalse(engine.containsWakePhrase(finalResult("сегодня пятница")))
+        // Ordinary talk mentioning "ultron" mid-sentence must not trigger unless
+        // it opens the utterance or follows an attention prefix.
+        assertFalse(engine.containsWakePhrase(finalResult("we talked about ultron yesterday")))
+        assertFalse(engine.containsWakePhrase(finalResult("today is ultron day")))
     }
 
     @Test
     fun `detects the wake word mid utterance`() {
-        assertTrue(engine.containsWakePhrase(finalResult("слушай пятница включи свет")))
+        assertTrue(engine.containsWakePhrase(finalResult("dei ultron turn on the light")))
     }
 
     @Test
     fun `does not trigger on unrelated speech`() {
-        assertFalse(engine.containsWakePhrase(finalResult("привет как дела")))
+        assertFalse(engine.containsWakePhrase(finalResult("hello how are you")))
         assertFalse(engine.containsWakePhrase(finalResult("what is the weather today")))
-        assertFalse(engine.containsWakePhrase(partialResult("открой камеру")))
+        assertFalse(engine.containsWakePhrase(partialResult("open the camera")))
     }
 
     @Test

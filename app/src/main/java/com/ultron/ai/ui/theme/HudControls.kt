@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 
 /** Buttons, switches and fields in the HUD language, so every screen draws them the same way. */
 
-private val ControlShape = RoundedCornerShape(12.dp)
+private val ControlShape = RoundedCornerShape(10.dp)
 
 /** The one lit action of a panel. */
 @Composable

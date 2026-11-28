@@ -38,9 +38,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.sp
+import com.ultron.ai.agent.ToolKit
 import com.ultron.ai.core.voice.PanelView
-import com.ultron.ai.ui.overlay.ArcReactorView
+import com.ultron.ai.core.voice.VoicePhase
 import com.ultron.ai.ui.theme.*
 
 /**
@@ -92,18 +93,43 @@ fun VoicePanelCard(
     modifier: Modifier = Modifier,
     closeLabel: String = "Close Ultron",
     /** False where an action already ends the session ("text"): one way out, not two. */
-    showClose: Boolean = true
+    showClose: Boolean = true,
+    agentName: String = "ULTRON",
+    activeGroup: ToolKit.Group? = null,
+    onAgentSelected: ((String) -> Unit)? = null
 ) {
     val maxBody = (LocalConfiguration.current.screenHeightDp * BODY_SHARE).dp
+    val phase = view.toVoicePhase()
+    val accent = agentAccentColor(agentName)
     Surface(
         modifier = modifier.widthIn(max = VoiceTokens.MaxWidth).fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = VoiceTokens.Surface,
-        border = BorderStroke(1.dp, VoiceTokens.Edge)
+        border = BorderStroke(1.dp, agentAccentState(accent))
     ) {
         Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Reactor(view.mood, level)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    UltronExtinctionCore(
+                        modifier = Modifier.size(VoiceTokens.Reactor),
+                        phase = phase,
+                        agentName = agentName,
+                        reticleSpeedMultiplier = if (activeGroup != null) 1.6f else 1.0f
+                    )
+                    if (activeGroup != null || onAgentSelected != null) {
+                        Text(
+                            text = SubagentStateHolder.statusForGroup(activeGroup, phase),
+                            color = accent,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
                 Column(
                     Modifier
                         .weight(1f)
@@ -150,6 +176,13 @@ fun VoicePanelCard(
                     Text(view.body, color = OnBackground, style = MaterialTheme.typography.bodyLarge)
                 }
             }
+            if (onAgentSelected != null) {
+                AgentPicker(
+                    selectedAgent = agentName,
+                    onSelectAgent = onAgentSelected,
+                    modifier = Modifier.padding(top = VoiceTokens.Gap, start = 4.dp)
+                )
+            }
             if (actions.isNotEmpty()) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth().padding(top = VoiceTokens.Gap, end = 8.dp),
@@ -181,29 +214,12 @@ private fun ActionButton(action: PanelAction) {
     }
 }
 
-@Composable
-private fun Reactor(mood: PanelView.Mood, level: () -> Float) {
-    val reduceMotion = LocalReduceMotion.current
-    AndroidView(
-        factory = { ArcReactorView(it) },
-        modifier = Modifier.size(VoiceTokens.Reactor),
-        update = { view ->
-            view.setMood(
-                when (mood) {
-                    PanelView.Mood.LISTENING -> ArcReactorView.Mood.LISTENING
-                    PanelView.Mood.THINKING -> ArcReactorView.Mood.THINKING
-                    PanelView.Mood.SPEAKING -> ArcReactorView.Mood.SPEAKING
-                    PanelView.Mood.IDLE -> ArcReactorView.Mood.IDLE
-                }
-            )
-            if (reduceMotion) {
-                view.level(0f)
-            } else {
-                view.level(level())
-            }
-        },
-        onRelease = { it.stop() }
-    )
+private fun PanelView.toVoicePhase(): VoicePhase = when {
+    tone == PanelView.Tone.ERROR -> VoicePhase.ERROR
+    mood == PanelView.Mood.LISTENING -> VoicePhase.LISTENING
+    mood == PanelView.Mood.THINKING -> VoicePhase.PROCESSING
+    mood == PanelView.Mood.SPEAKING -> VoicePhase.SPEAKING
+    else -> VoicePhase.RESULT
 }
 
 private const val COMPACT_LINES = 2

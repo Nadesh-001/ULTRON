@@ -1,10 +1,15 @@
 package com.ultron.ai.ui.settings
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,6 +125,10 @@ fun SettingsScreen(
     val learned by viewModel.learnedCommands.collectAsStateWithLifecycle()
     val gmail by viewModel.gmail.collectAsStateWithLifecycle()
     val isCalibrated by viewModel.isCalibrated.collectAsStateWithLifecycle()
+    val calibrationPhase by viewModel.calibrationPhase.collectAsStateWithLifecycle()
+    val calibrationEnergy by viewModel.calibrationEnergy.collectAsStateWithLifecycle()
+    val calibrationMessage by viewModel.calibrationMessage.collectAsStateWithLifecycle()
+    val calibrationResult by viewModel.calibrationResult.collectAsStateWithLifecycle()
     val mapsProvider by viewModel.mapsProvider.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
@@ -135,6 +144,37 @@ fun SettingsScreen(
 
     fun showMsg(msg: String) {
         scope.launch { snackbarHostState.showSnackbar(msg) }
+    }
+
+    val gmailConsentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        viewModel.onGmailConsent(result.data, result.resultCode == Activity.RESULT_OK)
+    }
+
+    LaunchedEffect(gmail.consent) {
+        val pending = gmail.consent ?: return@LaunchedEffect
+        gmailConsentLauncher.launch(IntentSenderRequest.Builder(pending).build())
+    }
+
+    LaunchedEffect(gmail.message) {
+        val msg = gmail.message ?: return@LaunchedEffect
+        showMsg(msg)
+    }
+
+    LaunchedEffect(calibrationMessage) {
+        val msg = calibrationMessage ?: return@LaunchedEffect
+        showMsg(msg)
+    }
+
+    val calibrationMicLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.startCalibration()
+        } else {
+            showMsg("Microphone permission is required for voice calibration.")
+        }
     }
 
     Box(
@@ -502,11 +542,35 @@ fun SettingsScreen(
 
                         SettingActionRow(
                             title = "Voice Profile Enrollment",
-                            subtitle = if (isCalibrated) "SPEAKER VERIFIED" else "CALIBRATION REQUIRED",
-                            actionLabel = "ENROLL",
+                            subtitle = when (calibrationPhase) {
+                                com.ultron.ai.service.VoiceCalibrator.Phase.MEASURING_SILENCE ->
+                                    "STAY QUIET — MEASURING ROOM (${calibrationEnergy.toInt()})"
+                                com.ultron.ai.service.VoiceCalibrator.Phase.WAITING_FOR_SPEECH ->
+                                    "SPEAK NATURALLY NOW (${calibrationEnergy.toInt()})"
+                                com.ultron.ai.service.VoiceCalibrator.Phase.MEASURING_SPEECH ->
+                                    "CAPTURING VOICE SAMPLE (${calibrationEnergy.toInt()})"
+                                com.ultron.ai.service.VoiceCalibrator.Phase.DONE -> "CALIBRATION COMPLETE"
+                                null -> when {
+                                    calibrationResult != null ->
+                                        "VERIFIED · WAKE ${calibrationResult!!.wakeWordThreshold.toInt()} / CMD ${calibrationResult!!.whisperThreshold.toInt()}"
+                                    isCalibrated -> "SPEAKER VERIFIED"
+                                    calibrationMessage != null -> calibrationMessage!!
+                                    else -> "CALIBRATION REQUIRED"
+                                }
+                            },
+                            actionLabel = if (calibrationPhase != null) "CANCEL" else if (isCalibrated) "RECALIBRATE" else "CALIBRATE",
                             onClick = {
-                                viewModel.startCalibration()
-                                showMsg("Voice calibration initiated.")
+                                if (calibrationPhase != null) {
+                                    viewModel.cancelCalibration()
+                                } else if (ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.RECORD_AUDIO
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    viewModel.startCalibration()
+                                } else {
+                                    calibrationMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                }
                             }
                         )
 
@@ -577,11 +641,24 @@ fun SettingsScreen(
                     SectionContainer {
                         SettingActionRow(
                             title = "Google Workspace / Gmail Sync",
-                            subtitle = if (gmail.account != null) "CONNECTED: ${gmail.account}" else "OAUTH DISCONNECTED",
-                            actionLabel = if (gmail.account != null) "LOGOUT" else "CONNECT",
+                            subtitle = when {
+                                gmail.busy -> "AUTHORIZING..."
+                                gmail.account != null -> "CONNECTED: ${gmail.account}"
+                                else -> "OAUTH DISCONNECTED"
+                            },
+                            actionLabel = when {
+                                gmail.busy -> "WAIT"
+                                gmail.account != null -> "LOGOUT"
+                                else -> "CONNECT"
+                            },
                             onClick = {
-                                viewModel.connectGmail()
-                                showMsg("Connecting Google Workspace...")
+                                if (!gmail.busy) {
+                                    if (gmail.account != null) {
+                                        viewModel.disconnectGmail()
+                                    } else {
+                                        viewModel.connectGmail()
+                                    }
+                                }
                             }
                         )
 

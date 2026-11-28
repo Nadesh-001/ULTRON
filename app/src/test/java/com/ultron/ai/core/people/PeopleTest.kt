@@ -24,9 +24,9 @@ class PhoneNumbersTest {
 
     @Test
     fun `an unreadable number is kept, not thrown away`() {
-        val n = PhoneNumbers.inspect("мамин", "US")
+        val n = PhoneNumbers.inspect("mum", "US")
         assertNull(n.region)
-        assertEquals("мамин", n.raw)
+        assertEquals("mum", n.raw)
     }
 
     @Test
@@ -43,33 +43,33 @@ class PeopleResolverTest {
 
     @Test
     fun `mum is found however she is saved`() {
-        listOf("Mamito", "Мамуля", "Mom", "Мама ❤️", "Mother", "мамочка").forEach { saved ->
-            val r = PeopleResolver.resolve("маме", listOf(person(saved), person("Иван Петров")))
+        listOf("Mamito", "Mommy", "Mom", "Mom ❤️", "Mother", "Mummy").forEach { saved ->
+            val r = PeopleResolver.resolve("mom", listOf(person(saved), person("Ivan Petrov")))
             assertEquals(saved, (r as? PeopleResolver.Result.Found)?.person?.name)
         }
     }
 
     @Test
     fun `a pet name beats a name that merely starts the same`() {
-        val r = PeopleResolver.resolve("маме", listOf(person("Мамед"), person("Мамуля")))
-        assertEquals("Мамуля", (r as PeopleResolver.Result.Found).person.name)
+        val r = PeopleResolver.resolve("mom", listOf(person("Mamed"), person("Mommy")))
+        assertEquals("Mommy", (r as PeopleResolver.Result.Found).person.name)
     }
 
     @Test
     fun `two equally good matches are asked about, not guessed`() {
-        val r = PeopleResolver.resolve("Саше", listOf(person("Саша Иванов"), person("Саша Ким")))
+        val r = PeopleResolver.resolve("Sasha", listOf(person("Sasha Ivanov"), person("Sasha Kim")))
         assertTrue("got $r", r is PeopleResolver.Result.Ambiguous)
     }
 
     @Test
     fun `a starred contact settles a tie`() {
-        val r = PeopleResolver.resolve("Саше", listOf(person("Саша Иванов"), person("Саша Ким", starred = true)))
-        assertEquals("Саша Ким", (r as PeopleResolver.Result.Found).person.name)
+        val r = PeopleResolver.resolve("Sasha", listOf(person("Sasha Ivanov"), person("Sasha Kim", starred = true)))
+        assertEquals("Sasha Kim", (r as PeopleResolver.Result.Found).person.name)
     }
 
     @Test
     fun `nobody is nobody`() {
-        assertEquals(PeopleResolver.Result.NotFound, PeopleResolver.resolve("Зигфриду", listOf(person("Мама"))))
+        assertEquals(PeopleResolver.Result.NotFound, PeopleResolver.resolve("Siegfried", listOf(person("Mom"))))
     }
 }
 
@@ -84,7 +84,7 @@ class ChannelChooserTest {
 
     @Test
     fun `sms to mum abroad goes through the messenger she is on`() {
-        // The user is in the US, mum's number is Uzbek: "смс маме" means "message mum".
+        // The user is in the US, mum's number is Uzbek: "text mum" means "message mum".
         val c = ChannelChooser.choose(Situation(mum(Channel.WHATSAPP), Channel.SMS, "US", both))!!
         assertEquals(Channel.WHATSAPP, c.channel)
         assertTrue(c.reasons.contains(Reason.Abroad("UZ")))
@@ -134,7 +134,7 @@ class ChannelChooserTest {
     fun `a named messenger that is not installed is said, and the next best is used`() {
         val c = ChannelChooser.choose(Situation(mum(), Channel.TELEGRAM, "US", setOf(Channel.WHATSAPP)))!!
         assertEquals(Channel.WHATSAPP, c.channel)
-        assertTrue(ChannelChooser.explain(c, true).contains("Telegram не установлен"))
+        assertTrue(ChannelChooser.explain(c, false).contains("Telegram isn't installed"))
     }
 
     @Test
@@ -164,43 +164,43 @@ class SpokenRequestsTest {
     @Test
     fun `messages with an app or the word sms are read whole`() {
         assertEquals(
-            CommandResult.SendMessage("маме", "я опоздаю", Channel.SMS),
-            router.route("смс маме что я опоздаю")
+            CommandResult.SendMessage("mom", "i'll be late", Channel.SMS),
+            router.route("sms mom that i'll be late")
         )
         assertEquals(
-            CommandResult.SendMessage("маме", "я опоздаю", Channel.WHATSAPP),
-            router.route("напиши маме в ватсап, что я опоздаю")
+            CommandResult.SendMessage("mom", "i'll be late", Channel.WHATSAPP),
+            router.route("message mom on whatsapp that i'll be late")
         )
         assertEquals(
-            CommandResult.SendMessage("Ивану", "буду в пять", Channel.TELEGRAM),
-            router.route("напиши в телеграм Ивану: буду в пять")
+            CommandResult.SendMessage("Ivan", "be there at five", Channel.TELEGRAM),
+            router.route("message on telegram Ivan: be there at five")
         )
-        assertEquals(CommandResult.SendMessage("маме", null, Channel.WHATSAPP), router.route("напиши маме в ватсап"))
+        assertEquals(CommandResult.SendMessage("mom", null, Channel.WHATSAPP), router.route("message mom on whatsapp"))
     }
 
     @Test
     fun `writing without saying it is a message is left to the model`() {
-        assertTrue(router.route("напиши стих про осень") is CommandResult.ChatMessage)
-        assertTrue(router.route("что значит это сообщение") is CommandResult.ChatMessage)
+        assertTrue(router.route("write a poem about autumn") is CommandResult.ChatMessage)
+        assertTrue(router.route("what does this message mean") is CommandResult.ChatMessage)
     }
 
     @Test
     fun `searches to play are told from plain playback`() {
         assertEquals(
-            CommandResult.PlayMedia("Believer", MediaKind.MUSIC, "спотифае"),
-            router.route("включи Believer в спотифае")
+            CommandResult.PlayMedia("Believer", MediaKind.MUSIC, "Spotify"),
+            router.route("play Believer on Spotify")
         )
         assertEquals(
-            CommandResult.PlayMedia("обзор айфона", MediaKind.VIDEO, "youtube"),
-            router.route("найди на ютубе обзор айфона")
+            CommandResult.PlayMedia("iphone review", MediaKind.VIDEO, "youtube"),
+            router.route("find on youtube iphone review")
         )
         assertEquals(
             CommandResult.PlayMedia("Shape of You", MediaKind.MUSIC, null),
-            router.route("включи песню Shape of You")
+            router.route("play song Shape of You")
         )
-        assertTrue(router.route("включи музыку") is CommandResult.MediaControl)
-        assertTrue(router.route("включи спотифай") is CommandResult.MediaControl)
-        assertTrue(router.route("включи музыку в машине") is CommandResult.MediaControl)
+        assertTrue(router.route("play music") is CommandResult.MediaControl)
+        assertTrue(router.route("open spotify") is CommandResult.OpenApp)
+        assertTrue(router.route("play music in the car") is CommandResult.MediaControl)
     }
 }
 
@@ -215,9 +215,9 @@ class MediaChooserTest {
     fun `a named app is used`() {
         assertEquals(
             ytMusic,
-            MediaSearch.Chooser.choose(MediaKind.MUSIC, listOf(spotify, ytMusic), "ютуб музыке", null)
+            MediaSearch.Chooser.choose(MediaKind.MUSIC, listOf(spotify, ytMusic), "youtube music", null)
         )
-        assertEquals(youtube, MediaSearch.Chooser.choose(MediaKind.VIDEO, listOf(youtube), "на ютубе", null))
+        assertEquals(youtube, MediaSearch.Chooser.choose(MediaKind.VIDEO, listOf(youtube), "on youtube", null))
     }
 
     @Test
@@ -241,10 +241,10 @@ class CallsTest {
 
     @Test
     fun `how to call is read only from words that say it`() {
-        assertEquals(CommandResult.PhoneCall("маме"), router.route("позвони маме"))
-        assertEquals(CommandResult.PhoneCall("маме", Channel.WHATSAPP), router.route("позвони маме по ватсапу"))
-        assertEquals(CommandResult.PhoneCall("Ивану", Channel.TELEGRAM), router.route("набери Ивану в телеграме"))
-        assertEquals(CommandResult.PhoneCall("папе", Channel.SMS), router.route("позвони папе по обычной связи"))
+        assertEquals(CommandResult.PhoneCall("mom"), router.route("call mom"))
+        assertEquals(CommandResult.PhoneCall("mom", Channel.WHATSAPP), router.route("call mom on whatsapp"))
+        assertEquals(CommandResult.PhoneCall("Ivan", Channel.TELEGRAM), router.route("dial Ivan on telegram"))
+        assertEquals(CommandResult.PhoneCall("dad", Channel.SMS), router.route("call dad by phone"))
         assertEquals(CommandResult.PhoneCall("+79991234567"), router.route("call +79991234567"))
     }
 
@@ -285,12 +285,12 @@ class CallsTest {
     fun `the model can ask for a messenger call`() {
         val r = com.ultron.ai.agent.AgentTools.interpret(
             "call",
-            com.ultron.ai.data.remote.groqJson.parseToJsonElement("""{"contact":"мама","via":"whatsapp"}""")
+            com.ultron.ai.data.remote.groqJson.parseToJsonElement("""{"contact":"mom","via":"whatsapp"}""")
                 .let { it as kotlinx.serialization.json.JsonObject },
             java.time.LocalDateTime.now()
         )
         assertEquals(
-            com.ultron.ai.agent.AgentTools.Call.Command(CommandResult.PhoneCall("мама", Channel.WHATSAPP)),
+            com.ultron.ai.agent.AgentTools.Call.Command(CommandResult.PhoneCall("mom", Channel.WHATSAPP)),
             r
         )
     }

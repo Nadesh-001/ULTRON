@@ -1,56 +1,43 @@
 package com.ultron.ai.ui.chat.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.FilledIconButton
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import com.ultron.ai.ui.theme.ArcCyan
-import com.ultron.ai.ui.theme.ErrorColor
+import com.ultron.ai.ui.theme.OnBackground
 import com.ultron.ai.ui.theme.OnPrimary
 import com.ultron.ai.ui.theme.OnSurfaceMuted
-import com.ultron.ai.ui.theme.SurfaceDark
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material3.IconButton
 import com.ultron.ai.ui.theme.OutlineDim
-import com.ultron.ai.ui.theme.SurfaceVariant
+import com.ultron.ai.ui.theme.SurfaceContainer
+import com.ultron.ai.ui.theme.SurfaceContainerHigh
+import com.ultron.ai.ui.theme.ULTRONTypography
 import com.ultron.ai.ui.theme.UltronRed
 
-/** A glass command line with the (+) Add Context trigger and reactor microphone beside it. */
+/**
+ * Chat input bar (v3 layout, UltronRed palette).
+ * Single clean row: add context, attach file, text field, mic / send.
+ */
 @Composable
 fun ChatInputBar(
     text: String,
@@ -58,95 +45,90 @@ fun ChatInputBar(
     onSend: () -> Unit,
     onMicClick: () -> Unit,
     isLoading: Boolean,
-    isListening: Boolean = false,
+    isListening: Boolean,
     onToggleAddContext: () -> Unit = {},
     onAttachFileClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val canSend = text.isNotBlank() && !isLoading
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .background(SurfaceContainer, RoundedCornerShape(8.dp))
+            .border(1.dp, OutlineDim, RoundedCornerShape(8.dp))
+            .padding(horizontal = 6.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        // (+) Add Context Trigger Button
-        IconButton(
-            onClick = onToggleAddContext,
-            modifier = Modifier
-                .size(40.dp)
-                .background(SurfaceVariant, CircleShape)
-                .border(1.dp, OutlineDim, CircleShape)
-        ) {
+        IconButton(onClick = onToggleAddContext, modifier = Modifier.size(36.dp)) {
             Icon(
-                Icons.Default.Add,
-                contentDescription = "Add context & tools",
-                tint = UltronRed
+                imageVector = Icons.Outlined.Add,
+                contentDescription = "Add context",
+                tint = OnSurfaceMuted,
+                modifier = Modifier.size(18.dp)
             )
         }
 
-        // File Upload Button (Paperclip)
-        IconButton(
-            onClick = onAttachFileClick,
-            modifier = Modifier
-                .size(40.dp)
-                .background(SurfaceVariant, CircleShape)
-                .border(1.dp, OutlineDim, CircleShape)
-        ) {
+        IconButton(onClick = onAttachFileClick, modifier = Modifier.size(36.dp)) {
             Icon(
-                Icons.Default.AttachFile,
-                contentDescription = "Upload or attach file",
-                tint = UltronRed
+                imageVector = Icons.Outlined.AttachFile,
+                contentDescription = "Attach file",
+                tint = OnSurfaceMuted,
+                modifier = Modifier.size(18.dp)
             )
         }
 
-        OutlinedTextField(
+        BasicTextField(
             value = text,
             onValueChange = onTextChange,
+            textStyle = ULTRONTypography.bodyMedium.copy(color = OnBackground),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Send
+            ),
+            keyboardActions = KeyboardActions(onSend = { if (canSend) onSend() }),
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = 52.dp)
-                // A physical keyboard (DeX, a Bluetooth one): Enter sends, Shift+Enter starts a new line.
-                .onPreviewKeyEvent { e ->
-                    val send = e.type == KeyEventType.KeyDown && e.key == Key.Enter && !e.isShiftPressed
-                    if (send && text.isNotBlank() && !isLoading) onSend()
-                    send
-                },
-            placeholder = {
-                Text(
-                    if (isListening) "Listening..." else "Command or question...",
-                    color = OnSurfaceMuted
-                )
-            },
-            shape = RoundedCornerShape(999.dp),
-            textStyle = MaterialTheme.typography.bodyLarge,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = if (isListening) ErrorColor else UltronRed,
-                unfocusedBorderColor = OutlineDim,
-                focusedContainerColor = SurfaceDark.copy(alpha = 0.85f),
-                unfocusedContainerColor = SurfaceDark.copy(alpha = 0.7f),
-                cursorColor = UltronRed
-            ),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { onSend() }),
-            maxLines = 4,
-            enabled = !isLoading
+                .padding(horizontal = 4.dp),
+            decorationBox = { inner ->
+                if (text.isEmpty()) {
+                    Text(
+                        text = if (isListening) "Listening…" else "Message ULTRON…",
+                        style = ULTRONTypography.bodyMedium,
+                        color = if (isListening) UltronRed else OnSurfaceMuted
+                    )
+                }
+                inner()
+            }
         )
 
-        AnimatedVisibility(
-            visible = text.isNotBlank() && !isListening,
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut()
+        IconButton(
+            onClick = onMicClick,
+            modifier = Modifier.size(36.dp)
         ) {
-            FilledIconButton(
-                onClick = onSend,
-                enabled = !isLoading,
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = UltronRed, contentColor = OnPrimary)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
-            }
+            Icon(
+                imageVector = Icons.Outlined.Mic,
+                contentDescription = "Voice input",
+                tint = if (isListening) UltronRed else OnSurfaceMuted,
+                modifier = Modifier.size(18.dp)
+            )
         }
 
-        ReactorMicButton(listening = isListening, onClick = onMicClick)
+        IconButton(
+            onClick = { if (canSend) onSend() },
+            enabled = canSend,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(if (canSend) UltronRed else SurfaceContainerHigh)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.ArrowUpward,
+                contentDescription = "Send",
+                tint = if (canSend) OnPrimary else OnSurfaceMuted,
+                modifier = Modifier.size(16.dp)
+            )
+        }
     }
 }

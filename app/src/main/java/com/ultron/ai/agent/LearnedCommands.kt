@@ -18,13 +18,13 @@ import kotlinx.serialization.json.jsonObject
 /**
  * Phrases the model has worked out once, carried out directly from then on.
  *
- * "text text text text" matches no pattern; the model turns it
+ * "wake me at seven thirty" matches no pattern; the model turns it
  * into set_alarm(7, 30). Remembered, the same words next time set the alarm
  * at once — no round-trip, no tokens. The command layer grows to fit the way
  * the user talks.
  *
  * What is stored is the tool call, not its result: it is interpreted afresh
- * each time, so "text text text text 8" still works out which morning
+ * each time, so "wake me tomorrow at 8" still works out which morning
  * that is. Learning is cautious — see [worthLearning] — and undone when the
  * user's next words correct it.
  */

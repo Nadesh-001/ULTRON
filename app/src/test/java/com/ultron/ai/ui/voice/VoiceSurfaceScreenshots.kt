@@ -143,6 +143,14 @@ class VoiceSurfaceScreenshots {
         compose.mainClock.advanceTimeBy(1_200)
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         val root = compose.activity.window.decorView
+        if (root.width == 0 || root.height == 0) {
+            val dm = compose.activity.resources.displayMetrics
+            root.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(dm.widthPixels, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(dm.heightPixels, android.view.View.MeasureSpec.EXACTLY)
+            )
+            root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        }
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         root.draw(android.graphics.Canvas(bitmap))
         val dir = File(System.getProperty("screenshotDir") ?: "build/screenshots").apply { mkdirs() }

@@ -37,6 +37,7 @@ class VoiceCalibrator(
         private const val MIN_BUFFER = 4096
         private const val MS_PER_SECOND = 1000L
         private const val SPEECH_OVER_NOISE = 2.5
+        private const val MIN_SPEECH_TRIGGER = 15.0
         private const val WAKE_SHARE = 0.15
         private const val WHISPER_SHARE = 0.12
         private const val MIN_WAKE = 50.0
@@ -234,7 +235,7 @@ class VoiceCalibrator(
             val ambientNoise = average(timing.silenceMs)
 
             listener?.onPhase(Phase.WAITING_FOR_SPEECH)
-            if (!heard(ambientNoise * SPEECH_OVER_NOISE)) {
+            if (!heard(maxOf(ambientNoise * SPEECH_OVER_NOISE, MIN_SPEECH_TRIGGER))) {
                 Outcome.TimedOut
             } else {
                 listener?.onPhase(Phase.MEASURING_SPEECH)

@@ -1,5 +1,9 @@
 package com.ultron.ai.ui.voice
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -52,7 +56,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
 import com.ultron.ai.ui.theme.BackgroundDark
 import com.ultron.ai.ui.theme.CrimsonRed
 import com.ultron.ai.ui.theme.LocalReduceMotion
@@ -111,11 +119,29 @@ fun UltronVoiceAssistantScreen(
     onNavigateToHome: () -> Unit,
     onNavigateToChat: () -> Unit,
     onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: VoiceAssistantViewModel = koinViewModel()
 ) {
-    var currentState by remember { mutableStateOf(VoiceState.LISTENING) }
-    var userTranscript by remember { mutableStateOf("\"Hello Ultron\"") }
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentState = uiState.voiceState
+    val userTranscript = uiState.transcript
     val reduceMotion = LocalReduceMotion.current
+
+    var hasAudioPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasAudioPermission = granted
+        if (granted) {
+            viewModel.onMicToggle()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -328,7 +354,7 @@ fun UltronVoiceAssistantScreen(
                         )
                     }
                     Text(
-                        text = currentState.response,
+                        text = uiState.response,
                         color = OnBackground,
                         style = MaterialTheme.typography.headlineLarge
                     )
@@ -389,11 +415,10 @@ fun UltronVoiceAssistantScreen(
                             .background(UltronRed)
                             .border(2.dp, OnBackground, CircleShape)
                             .clickable {
-                                // Toggle active state
-                                currentState = if (currentState == VoiceState.LISTENING) {
-                                    VoiceState.PROCESSING
+                                if (hasAudioPermission) {
+                                    viewModel.onMicToggle()
                                 } else {
-                                    VoiceState.LISTENING
+                                    micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 }
                             },
                         contentAlignment = Alignment.Center
@@ -407,7 +432,11 @@ fun UltronVoiceAssistantScreen(
                     }
                 }
                 Text(
-                    text = currentState.hint,
+                    text = when {
+                        !hasAudioPermission -> "TAP TO GRANT MICROPHONE ACCESS"
+                        uiState.isRecording -> "RECORDING... TAP TO SEND"
+                        else -> currentState.hint
+                    },
                     color = OnSurfaceMuted,
                     style = MaterialTheme.typography.labelMedium
                 )

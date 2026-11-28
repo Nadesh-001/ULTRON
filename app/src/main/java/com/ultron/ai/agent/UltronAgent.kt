@@ -79,7 +79,7 @@ class UltronAgent(
         val conversation = messages.toMutableList()
         val models = Models(settings.model, settings.backupModel)
         val said = messages.lastOrNull { it.role == "user" }?.content.orEmpty()
-        val languageNote = languageNote(said)
+        val note = languageNote(said)
         var kit = ToolKit.forText(said)
         val caps = capabilities()
         val done = mutableListOf<Pair<ToolCall, Boolean>>()
@@ -102,7 +102,7 @@ class UltronAgent(
                 val (result, ok) = blocked?.let { it to false } ?: carryOut(call, false)
                 done += call to ok
                 if (blocked == null && call.function.name in SAYS_ITSELF && !result.startsWith("Error:")) own += result
-                conversation += ApiMessage(role = "tool", content = result + languageNote, toolCallId = call.id)
+                conversation += ApiMessage(role = "tool", content = result + note, toolCallId = call.id)
             }
             if (own.size == calls.size) {
                 emit(own.joinToString(" "))

@@ -44,10 +44,10 @@ class GroqFailuresTest {
     @Test
     fun `each failure says something the user can act on`() {
         // Before, every one of these was "Something went wrong".
-        assertTrue(VoiceErrors.spoken(retired, true).contains("сменил модель"))
-        assertTrue(VoiceErrors.spoken(GroqApiException(401, "x"), true).contains("Ключ Groq"))
-        assertTrue(VoiceErrors.spoken(GroqApiException(429, "x"), true).contains("лимит"))
-        assertTrue(VoiceErrors.spoken(IOException("timeout"), true).contains("интернет"))
+        assertTrue(VoiceErrors.spoken(retired, false).contains("changed its models"))
+        assertTrue(VoiceErrors.spoken(GroqApiException(401, "x"), false).contains("Groq key"))
+        assertTrue(VoiceErrors.spoken(GroqApiException(429, "x"), false).contains("limit"))
+        assertTrue(VoiceErrors.spoken(IOException("timeout"), false).contains("Check the connection"))
         assertTrue(VoiceErrors.spoken(GroqApiException(500, "boom"), false).contains("boom"))
     }
 

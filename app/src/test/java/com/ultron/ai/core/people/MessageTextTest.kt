@@ -13,10 +13,9 @@ class MessageTextTest {
 
     @Test
     fun `the owner's case - a surname and 'что' are not part of the message`() {
-        // "Отправь сообщение Фирдавс, Геттиспург, что я свободен." as the parser split it.
-        val parsed = MessageRequest.parse("Отправь сообщение Фирдавс, Геттиспург, что я свободен.")
-        assertEquals(CommandResult.SendMessage("Фирдавс", "Геттиспург, что я свободен.", null), parsed)
-        assertEquals("я свободен.", MessageText.tidy("Геттиспург, что я свободен.", "Firdavs Gettysburg"))
+        val parsed = MessageRequest.parse("Send message Firdavs, Gettysburg, that I am free.")
+        assertEquals(CommandResult.SendMessage("Firdavs", "Gettysburg, that I am free.", null), parsed)
+        assertEquals("I am free.", MessageText.tidy("Gettysburg, that I am free.", "Firdavs Gettysburg"))
     }
 
     @Test
@@ -24,28 +23,28 @@ class MessageTextTest {
         val both = listOf(
             Person("Firdavs Yakubov", emptyList()),
             Person("Firdavs Gettysburg", emptyList()),
-            Person("Фирдавс ака", emptyList())
+            Person("Firdavs Aka", emptyList())
         )
-        assertEquals("Firdavs Gettysburg", PeopleDirectory.byName("Геттиспург,", both)?.name)
-        assertNull("an ordinary first word picks nobody", PeopleDirectory.byName("буду", both))
+        assertEquals("Firdavs Gettysburg", PeopleDirectory.byName("Gettysburg,", both)?.name)
+        assertNull("an ordinary first word picks nobody", PeopleDirectory.byName("coming", both))
         assertNull("a number is not 'the second one' here", PeopleDirectory.byName("2", both))
     }
 
     @Test
     fun `an ordinary message is left as it was said`() {
-        assertEquals("буду в пять", MessageText.tidy("буду в пять", "Мама"))
-        assertEquals("привет, как дела?", MessageText.tidy("привет, как дела?", "Firdavs Gettysburg"))
-        assertEquals("опоздаю на 10 минут", MessageText.tidy("что опоздаю на 10 минут", "Мама"))
+        assertEquals("be there at five", MessageText.tidy("be there at five", "Mom"))
+        assertEquals("hey, how are you?", MessageText.tidy("hey, how are you?", "Firdavs Gettysburg"))
+        assertEquals("I'll be 10 minutes late", MessageText.tidy("that I'll be 10 minutes late", "Mom"))
         assertEquals(
             "a comma after the name still separates the text",
-            CommandResult.SendMessage("маме", "буду в пять", Channel.SMS),
-            MessageRequest.parse("напиши смс маме, буду в пять")
+            CommandResult.SendMessage("mom", "be there at five", Channel.SMS),
+            MessageRequest.parse("text sms mom, be there at five")
         )
     }
 
     @Test
     fun `a message is never tidied away entirely`() {
-        assertEquals("Гетисбург", MessageText.tidy("Гетисбург", "Firdavs Gettysburg"))
+        assertEquals("Gettysburg", MessageText.tidy("Gettysburg", "Firdavs Gettysburg"))
     }
 
     @Test
@@ -59,10 +58,10 @@ class MessageTextTest {
             }
         }
         val sms = SmsConfirmation(line)
-        sms.ask("Мама", "+7900", "буду в пять", russian = true)
+        sms.ask("Mom", "+14155550100", "be there at five", russian = false)
         assertTrue("a draft was waiting", sms.drop())
         assertFalse("nothing is left to drop", sms.drop())
-        assertNull(sms.answer("да", russian = true))
+        assertNull(sms.answer("yes", russian = false))
         assertTrue(line.sent.isEmpty())
     }
 }

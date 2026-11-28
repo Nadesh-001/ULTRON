@@ -3,6 +3,8 @@ package com.ultron.ai.controlcenter.usage
 import com.ultron.ai.controlcenter.data.AIUsageDao
 import com.ultron.ai.controlcenter.data.AIUsageEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -55,10 +57,21 @@ class UsageTracker(
     }
 
     /**
+     * Real-time reactive stream of usage summary since [sinceTimestamp].
+     */
+    fun observeSummary(sinceTimestamp: Long): Flow<UsageSummary> =
+        usageDao.observeRecentUsage().map { all ->
+            summarize(all.filter { it.timestamp >= sinceTimestamp })
+        }
+
+    /**
      * Fetches local usage summary since [sinceTimestamp].
      */
     suspend fun getSummary(sinceTimestamp: Long): UsageSummary = withContext(Dispatchers.IO) {
-        val records = usageDao.getUsageSince(sinceTimestamp)
+        summarize(usageDao.getUsageSince(sinceTimestamp))
+    }
+
+    private fun summarize(records: List<AIUsageEntity>): UsageSummary {
         val requests = records.size
         val inTokens = records.sumOf { it.inputTokens }
         val outTokens = records.sumOf { it.outputTokens }
@@ -74,7 +87,7 @@ class UsageTracker(
             100f
         }
 
-        UsageSummary(
+        return UsageSummary(
             totalRequests = requests,
             totalInputTokens = inTokens,
             totalOutputTokens = outTokens,

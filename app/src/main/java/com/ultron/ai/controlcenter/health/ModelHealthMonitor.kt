@@ -24,21 +24,49 @@ class ModelHealthMonitor(
     }
 
     data class TelemetryState(
-        val isGroqConnected: Boolean = true,
-        val lastHttpStatus: Int = 200,
-        val averageLatencyMs: Long = 142,
-        val lastSuccessTimeAgo: String = "2m ago",
-        val remainingRpm: Int = 28,
+        val isGroqConnected: Boolean = false,
+        val lastHttpStatus: Int = 0,
+        val averageLatencyMs: Long = 0,
+        val lastSuccessTimeAgo: String = "No requests yet",
+        val remainingRpm: Int = 0,
         val totalRpm: Int = 30,
-        val remainingTpm: Int = 5_420,
+        val remainingTpm: Int = 0,
         val totalTpm: Int = 6_000,
-        val rateLimitResetSeconds: Int = 42,
+        val rateLimitResetSeconds: Int = 0,
         val isChecking: Boolean = false,
-        val statusMessage: String = "CONNECTED • 200 OK"
+        val statusMessage: String = "STANDBY • AWAITING CALL"
     )
 
     private val _telemetry = MutableStateFlow(TelemetryState())
     val telemetry: StateFlow<TelemetryState> = _telemetry.asStateFlow()
+
+    @Volatile
+    private var samples = 0L
+
+    fun recordApiTelemetry(t: GroqApiService.ApiUsageTelemetry) {
+        val current = _telemetry.value
+        val nextAvg = if (samples == 0L) t.latencyMs else {
+            ((current.averageLatencyMs * samples) + t.latencyMs) / (samples + 1)
+        }
+        samples++
+        _telemetry.value = current.copy(
+            isGroqConnected = t.isSuccess || (t.httpStatus in 200..499 && t.httpStatus != 401),
+            lastHttpStatus = t.httpStatus,
+            averageLatencyMs = nextAvg,
+            lastSuccessTimeAgo = if (t.isSuccess) "Just now" else current.lastSuccessTimeAgo,
+            remainingRpm = t.remainingRpm ?: current.remainingRpm,
+            totalRpm = t.totalRpm ?: current.totalRpm,
+            remainingTpm = t.remainingTpm ?: current.remainingTpm,
+            totalTpm = t.totalTpm ?: current.totalTpm,
+            rateLimitResetSeconds = t.resetSeconds ?: current.rateLimitResetSeconds,
+            statusMessage = when {
+                t.isSuccess -> "LIVE • ${t.httpStatus} OK (${t.latencyMs}ms)"
+                t.httpStatus == 429 -> "RATE LIMITED • 429"
+                t.httpStatus == 401 -> "AUTH FAILED • 401"
+                else -> "ERROR • ${t.httpStatus}"
+            }
+        )
+    }
 
     /**
      * Executes manual "Test Connection" ping to verify live Groq API status.

@@ -13,20 +13,16 @@ interface SmsLine {
         data object Unconfirmed : Result
     }
 
-    /** SEND_SMS granted and the phone can send messages at all. */
+    /** Telephony messaging supported and the phone can send messages. */
     fun canSend(): Boolean
 
     suspend fun send(number: String, text: String): Result
 }
 
 /**
- * "text SMS text text: «text text»?" — and only a yes sends it.
+ * "text SMS to person: «message»?" — and only a yes opens the SMS app with it prefilled.
  *
- * A spoken message goes out in the owner's name; a misheard name or word is
- * cheap to fix before and impossible after. So the text and the person are
- * read back, a yes sends, a no cancels, and anything else drops the draft —
- * a "text" said later in another context can never send it. The reply says
- * "text" only when Android reports the message sent.
+ * The message is prepared and prefilled via Intent.ACTION_SENDTO once confirmed.
  */
 class SmsConfirmation(
     private val line: SmsLine,
@@ -42,7 +38,7 @@ class SmsConfirmation(
 
     @Volatile private var draft: Draft? = null
 
-    /** Whether messages can be sent directly; otherwise the SMS app is opened as before. */
+    /** Whether messages can be sent via prefilled SMS app. */
     val available: Boolean get() = line.canSend()
 
     /** Holds the message and asks. */
@@ -67,10 +63,10 @@ class SmsConfirmation(
     }
 
     private fun report(result: SmsLine.Result, name: String, russian: Boolean): String = when (result) {
-        SmsLine.Result.Sent -> "SMS to $name sent."
+        SmsLine.Result.Sent -> "Opened Messages for $name. Tap Send to dispatch."
         is SmsLine.Result.Failed ->
-            "The SMS didn't go: ${result.reason}."
+            "Couldn't open Messages: ${result.reason}."
         SmsLine.Result.Unconfirmed ->
-            "The SMS was handed to the phone, but it didn't confirm sending — check Messages."
+            "Opened Messages for $name. Please check and send."
     }
 }

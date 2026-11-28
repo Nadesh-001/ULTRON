@@ -284,7 +284,7 @@ class VoiceConversation(
     private suspend fun offlineTurn(mine: Int) {
         val modelPath = io.wake.modelPath
         if (modelPath == null) {
-            speakAndContinue(mine, OfflineCommands.offlineRefusal(true), allowFollowUp = false)
+            speakAndContinue(mine, OfflineCommands.offlineRefusal(session.russian()), allowFollowUp = false)
             return
         }
         io.overlay.listening()
@@ -300,7 +300,7 @@ class VoiceConversation(
         io.overlay.processing(heard)
         val command = commands.route(heard)
         if (!OfflineCommands.isOfflineCapable(command)) {
-            speakAndContinue(mine, OfflineCommands.offlineRefusal(true), allowFollowUp = false)
+            speakAndContinue(mine, OfflineCommands.offlineRefusal(session.russian()), allowFollowUp = false)
             return
         }
         val reply = spokenReply(commands.execute(command, session.russian()))

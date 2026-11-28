@@ -37,7 +37,7 @@ class ULTRONMemorySessionTest {
     private lateinit var groqApi: GroqApiService
     private lateinit var prefDao: UserPreferenceDao
     private lateinit var lazuriApi: LazuriApiService
-    private lateinit var memory: ULTRONMemory
+    private lateinit var memory: UltronMemory
 
     /** In-memory stand-in for the preferences table. */
     private val stored = mutableMapOf<String, String>()
@@ -56,7 +56,7 @@ class ULTRONMemorySessionTest {
             stored[saved.captured.key] = saved.captured.value
         }
 
-        memory = ULTRONMemory(memoryDao, interactionDao, groqApi, prefDao, lazuriApi, io.mockk.mockk(relaxed = true))
+        memory = UltronMemory(memoryDao, interactionDao, groqApi, prefDao, lazuriApi, mockk<ModelCatalog>(relaxed = true))
     }
 
     @Test
@@ -123,26 +123,27 @@ class ULTRONMemorySessionTest {
 
     @Test
     fun `corrupt last-activity value does not crash and starts fresh`() = runTest {
-        memory.getOrCreateSessionId()
+        val first = memory.getOrCreateSessionId()
         stored[PREF_LAST] = "not-a-number"
 
         val id = memory.getOrCreateSessionId()
         assertTrue(id.isNotBlank())
+        assertNotEquals(first, id)
     }
 
     @Test
     fun `interactions are recorded against the session`() = runTest {
         val session = memory.getOrCreateSessionId()
-        memory.logInteraction("привет", "здравствуй", "voice_chat", session)
+        memory.logInteraction("hello", "hi", "voice_chat", session)
 
         coVerify {
-            interactionDao.insert(match { it.sessionId == session && it.userInput == "привет" })
+            interactionDao.insert(match { it.sessionId == session && it.userInput == "hello" })
         }
     }
 
     @Test
     fun `nothing is pushed to Lazuri when it is not configured`() = runTest {
-        memory.logInteraction("привет", "здравствуй", null, "s1")
+        memory.logInteraction("hello", "hi", null, "s1")
 
         coVerify(exactly = 0) {
             lazuriApi.createMemory(any(), any(), any(), any(), any(), any(), any())

@@ -13,10 +13,8 @@ import androidx.core.app.NotificationManagerCompat
 /**
  * [AppOpener.Platform] on a real phone.
  *
- * Enumerating every launcher entry needs QUERY_ALL_PACKAGES (declared in the
- * manifest for exactly this: "text X" for any installed X). Without it
- * Android 11+ shows only a filtered list, and unknown names come back "not
- * found" rather than wrong.
+ * Enumerating launcher entries uses the `<queries>` block with ACTION_MAIN +
+ * CATEGORY_LAUNCHER declared in the manifest.
  */
 class AndroidApps(
     private val context: Context,
