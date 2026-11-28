@@ -46,7 +46,7 @@ class AssistantRepositoryImpl(
     ): Flow<String> {
         val apiKey = prefDao.get(PREF_API_KEY) ?: ""
         val model = catalog.model(com.ultron.ai.core.GroqModels.Role.CHAT)
-        val memoryContext = memory.buildMemoryContext()
+        val memoryContext = memory.buildRelevantMemoryContext(prompt)
         val apiMessages = buildApiMessages(prompt, history, mode, memoryContext)
 
         val responseBuilder = StringBuilder()

@@ -16,8 +16,16 @@ object VoiceUi {
     /** Set by the voice service: stop speaking and listening, and close the session. */
     @Volatile var onClose: (() -> Unit)? = null
 
+    /** Set by the voice service: interrupt active TTS playback and start listening immediately. */
+    @Volatile var onBargeIn: (() -> Unit)? = null
+
     /** The owner closed the panel. What was already done stays done. */
     fun close() {
         onClose?.invoke() ?: store.end()
+    }
+
+    /** Interrupts active speech so the user can speak without waiting for TTS to finish. */
+    fun bargeIn() {
+        onBargeIn?.invoke()
     }
 }

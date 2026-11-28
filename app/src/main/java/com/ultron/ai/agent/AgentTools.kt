@@ -224,6 +224,13 @@ object AgentTools {
         },
         tool("calculate", "Exact arithmetic. Use it for any calculation instead of working it out yourself. Write percentages as multiplication (15% of 200 = 0.15*200).") {
             string("expression", "e.g. (17*23+4)/2, 2^10, sqrt(2)", required = true)
+        },
+        tool("read_screen", "Read text and UI elements currently visible on the user's screen via Accessibility.") {},
+        tool("webhook", "Trigger an HTTP webhook URL (Home Assistant, n8n, IFTTT, smart home).") {
+            string("url", "HTTPS webhook URL", required = true)
+            enum("method", setOf("GET", "POST", "PUT"), description = "HTTP method (default POST)")
+            string("body", "Optional JSON payload for POST/PUT")
+            string("headers", "Optional JSON object of HTTP headers")
         }
     )
 
@@ -313,6 +320,15 @@ object AgentTools {
                 Call.Answer("$expression = ${Calculator.format(Calculator.evaluate(expression))}")
             }
             "run_mode" -> command(CommandResult.Mode.Run(a.string("name")))
+            "read_screen" -> command(CommandResult.ReadScreen)
+            "webhook" -> command(
+                CommandResult.Webhook(
+                    url = a.string("url"),
+                    method = a.optString("method")?.uppercase() ?: "POST",
+                    body = a.optString("body"),
+                    headersJson = a.optString("headers")
+                )
+            )
             ToolKit.ESCALATE -> Call.Escalate
             else -> Call.Invalid("there is no tool called '$name'")
         }

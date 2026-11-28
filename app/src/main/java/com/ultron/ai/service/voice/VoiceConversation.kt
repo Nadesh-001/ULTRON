@@ -354,6 +354,20 @@ class VoiceConversation(
         }
     }
 
+    /** Interrupts active TTS playback immediately and opens the microphone for a new command. */
+    fun bargeIn() {
+        scope.launch {
+            if (!speaking) return@launch
+            Log.i(TAG, "Barge-in triggered during speech")
+            val mine = ++turn
+            io.speaker.stop()
+            speaking = false
+            io.notifier.update("Listening...")
+            io.overlay.listening()
+            listen(mine, isFollowUp = false)
+        }
+    }
+
     private fun endConversation() {
         Log.i(TAG, "User ended the conversation")
         turn++

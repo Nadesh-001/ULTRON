@@ -6,6 +6,7 @@ import com.ultron.ai.core.CommandRouter
 import com.ultron.ai.core.modes.ModeEngine
 import java.time.LocalDateTime
 import com.ultron.ai.domain.model.CommandResult
+import com.ultron.ai.service.UltronAccessibilityService
 import com.ultron.ai.service.links.LinkOpener
 import com.ultron.ai.service.links.QuickLinkStore
 import com.ultron.ai.service.mail.MailAssistant
@@ -14,6 +15,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 
 /**
  * Carries out what the user asked for, the same way whether it was typed in
@@ -178,7 +185,9 @@ class CommandExecutor(
                 is CommandResult.ChatMessage -> Outcome.Conversation(command.text)
                 is CommandResult.OpenLink -> openLink(command, russian)
                 is CommandResult.AnalyzeScreen -> Outcome.NeedsScreen
+                is CommandResult.ReadScreen -> Outcome.Reply(readAccessibilityScreen())
                 is CommandResult.AnalyzeFile -> Outcome.NeedsFile(command.fileHint)
+                is CommandResult.Webhook -> Outcome.Reply(executeWebhook(command))
                 is CommandResult.Sequence -> inOrder(command.steps, russian)
                 is CommandResult.Mode -> Outcome.Reply(
                     modes?.handle(command, russian, router = { router.route(it) }) { step ->
@@ -193,5 +202,49 @@ class CommandExecutor(
     } catch (e: Exception) {
         Log.e(TAG, "${command::class.simpleName} failed: ${e.message}")
         Outcome.Reply("$FAILED_EN${e.message}")
+    }
+
+    private fun readAccessibilityScreen(): String {
+        val service = UltronAccessibilityService.instance
+            ?: return "Accessibility service is not enabled. Enable ULTRON Accessibility in Settings to read the active screen."
+        val snapshot = service.captureScreenContext()
+        return if (snapshot.isBlank()) {
+            "No readable screen content was detected on the active window."
+        } else {
+            snapshot
+        }
+    }
+
+    private fun executeWebhook(cmd: CommandResult.Webhook): String {
+        val url = cmd.url.trim()
+        if (!url.startsWith("https://", ignoreCase = true)) {
+            return "Webhook blocked: only HTTPS URLs are permitted."
+        }
+        val client = OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .build()
+        val reqBuilder = Request.Builder().url(url)
+        cmd.headersJson?.let { raw ->
+            runCatching {
+                val obj = JSONObject(raw)
+                obj.keys().forEach { key -> reqBuilder.addHeader(key, obj.optString(key)) }
+            }
+        }
+        val method = cmd.method.uppercase()
+        if (method == "GET") {
+            reqBuilder.get()
+        } else {
+            val mediaType = "application/json; charset=utf-8".toMediaType()
+            val body = (cmd.body ?: "{}").toRequestBody(mediaType)
+            reqBuilder.method(method, body)
+        }
+        return client.newCall(reqBuilder.build()).execute().use { resp ->
+            if (resp.isSuccessful) {
+                "Webhook $method succeeded (${resp.code})."
+            } else {
+                "Webhook $method returned HTTP ${resp.code}."
+            }
+        }
     }
 }

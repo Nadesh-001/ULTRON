@@ -230,6 +230,7 @@ class UltronWakeWordService : Service() {
         wake.onWake = { heard, continuing, audio -> conversation.onWake(heard, continuing, audio) }
         // The panel's close button and the lock screen's "text" end the conversation itself.
         com.ultron.ai.service.voice.VoiceUi.onClose = { conversation.close() }
+        com.ultron.ai.service.voice.VoiceUi.onBargeIn = { conversation.bargeIn() }
         overlay.onDismissed = {
             // The conversation is over: give the audio back. A player that was
             // told to pause must not take that as its cue to play again.
@@ -364,6 +365,7 @@ class UltronWakeWordService : Service() {
             overlay.dismiss()
             overlay.release()
             com.ultron.ai.service.voice.VoiceUi.onClose = null
+            com.ultron.ai.service.voice.VoiceUi.onBargeIn = null
         }
         scope.cancel()
         super.onDestroy()

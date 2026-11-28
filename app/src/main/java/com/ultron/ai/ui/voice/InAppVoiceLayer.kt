@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ultron.ai.core.voice.VoicePhase
 import com.ultron.ai.core.voice.VoicePresentation
 import com.ultron.ai.service.voice.VoiceUi
 
@@ -47,7 +48,14 @@ fun BoxScope.InAppVoiceLayer() {
                 VoiceUi.store.touched()
             },
             onClose = { VoiceUi.close() },
-            actions = if (expanded) listOf(PanelAction("Close", onClick = { VoiceUi.close() })) else emptyList(),
+            actions = buildList {
+                if (current.phase == VoicePhase.SPEAKING) {
+                    add(PanelAction("Interrupt", onClick = { VoiceUi.bargeIn() }))
+                }
+                if (expanded) {
+                    add(PanelAction("Close", onClick = { VoiceUi.close() }))
+                }
+            },
             modifier = Modifier.align(Alignment.BottomCenter)
         )
     }

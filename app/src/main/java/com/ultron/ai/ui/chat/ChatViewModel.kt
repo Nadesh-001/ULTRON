@@ -18,6 +18,8 @@ import com.ultron.ai.domain.model.MessageRole
 import com.ultron.ai.domain.usecase.AnalyzeContentUseCase
 import com.ultron.ai.domain.usecase.GetChatHistoryUseCase
 import com.ultron.ai.domain.usecase.SendMessageUseCase
+import com.ultron.ai.service.ClipboardSnippet
+import com.ultron.ai.service.SharedContentBus
 import com.ultron.ai.service.ULTRONMemory
 import com.ultron.ai.service.capture.ScreenCapture
 import java.util.UUID
@@ -76,6 +78,8 @@ class ChatViewModel(
     val sessions: StateFlow<List<ChatSessionSummary>> = getChatHistory.sessions()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val clipboardSnippet: StateFlow<ClipboardSnippet?> = SharedContentBus.clipboardSnippet
+
     /**
      * One request: where it belongs, the history it was asked with, its job
      * and the id of the answer being drawn. Touched on the main thread only.
@@ -90,7 +94,36 @@ class ChatViewModel(
     init {
         observeHistory()
         observeVoiceInput()
+        observeSharedContent()
         resumeActiveSession()
+    }
+
+    private fun observeSharedContent() {
+        viewModelScope.launch {
+            SharedContentBus.pendingShare.filterNotNull().collect { payload ->
+                SharedContentBus.consumeShare()
+                when {
+                    payload.imageUri != null -> onFilePicked(payload.imageUri)
+                    !payload.text.isNullOrBlank() -> {
+                        _inputText.value = "Summarize or analyze this shared content:\n${payload.text}"
+                    }
+                }
+            }
+        }
+    }
+
+    fun onUseClipboardSnippet() {
+        val snippet = clipboardSnippet.value ?: return
+        SharedContentBus.dismissClipboard()
+        _inputText.value = if (snippet.isUrl) {
+            "Summarize this link: ${snippet.text}"
+        } else {
+            "Analyze this from clipboard:\n${snippet.text}"
+        }
+    }
+
+    fun onDismissClipboardSnippet() {
+        SharedContentBus.dismissClipboard()
     }
 
     /**

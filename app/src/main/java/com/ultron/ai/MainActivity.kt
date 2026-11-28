@@ -1,6 +1,7 @@
 package com.ultron.ai
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.compose.foundation.layout.fillMaxSize
 import com.ultron.ai.ui.voice.InAppVoiceLayer
@@ -10,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.ultron.ai.core.DeviceContext
 import com.ultron.ai.data.local.dao.UserPreferenceDao
+import com.ultron.ai.service.SharedContentBus
+import com.ultron.ai.service.SharedPayload
 import com.ultron.ai.service.ULTRONWakeWordService
 import com.ultron.ai.ui.navigation.ULTRONNavGraph
 import com.ultron.ai.ui.theme.ULTRONTheme
@@ -28,6 +31,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         handleWakeWordIntent(intent)
+        handleShareIntent(intent)
 
         setContent {
             ULTRONTheme {
@@ -66,11 +70,35 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleWakeWordIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            SharedContentBus.checkClipboard(this)
+        }
     }
 
     private fun handleWakeWordIntent(intent: Intent?) {
         if (intent?.getBooleanExtra("wake_word_activated", false) == true) {
             onWakeWordActivated?.invoke()
+        }
+    }
+
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() }
+        @Suppress("DEPRECATION")
+        val sharedUri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        if (sharedText != null || sharedUri != null) {
+            SharedContentBus.postShare(
+                SharedPayload(
+                    text = sharedText,
+                    imageUri = sharedUri,
+                    mimeType = intent.type
+                )
+            )
         }
     }
 }

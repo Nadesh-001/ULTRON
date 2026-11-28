@@ -207,8 +207,31 @@ Rules:
         pushFactToLazuri(category, key, value)
     }
 
-    suspend fun buildMemoryContext(): String = withContext(Dispatchers.IO) {
-        val memories = memoryDao.getRecent(30)
+    suspend fun buildMemoryContext(): String = buildRelevantMemoryContext("")
+
+    /**
+     * Builds a memory context block prioritizing facts relevant to [query]
+     * alongside corrections and recent entries, deduplicated and capped at 30.
+     */
+    suspend fun buildRelevantMemoryContext(query: String): String = withContext(Dispatchers.IO) {
+        val recent = memoryDao.getRecent(20)
+        val queryTokens = query.lowercase()
+            .split(Regex("[^a-z0-9]+"))
+            .filter { it.length >= 3 }
+            .distinct()
+            .take(5)
+
+        val matched = if (queryTokens.isNotEmpty()) {
+            queryTokens.flatMap { token -> memoryDao.search(token, 8) }
+        } else {
+            emptyList()
+        }
+
+        val memories = (matched + recent)
+            .distinctBy { it.id }
+            .sortedByDescending { it.category == "correction" }
+            .take(30)
+
         if (memories.isEmpty()) return@withContext ""
 
         buildString {

@@ -152,7 +152,14 @@ sealed interface CommandResult {
     data class Sequence(val steps: List<CommandResult>) : CommandResult
 
     data object AnalyzeScreen : CommandResult
+    data object ReadScreen : CommandResult
     data class AnalyzeFile(val fileHint: String?) : CommandResult
+    data class Webhook(
+        val url: String,
+        val method: String = "POST",
+        val body: String? = null,
+        val headersJson: String? = null
+    ) : CommandResult
     data class ChatMessage(val text: String) : CommandResult
 
     /**

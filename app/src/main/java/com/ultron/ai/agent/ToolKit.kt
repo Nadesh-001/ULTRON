@@ -67,15 +67,16 @@ object ToolKit {
             )
         ),
         INFO(
-            setOf("weather", "find_nearby", "briefing", "search_public_apis"),
+            setOf("weather", "find_nearby", "briefing", "search_public_apis", "read_screen"),
             listOf(
                 "weather", "rain", "temperature", "forecast", "climate", "nearby", "nearest",
-                "briefing", "missed", "news", "mazhai", "api", "apis", "public-api", "endpoint"
+                "briefing", "missed", "news", "mazhai", "api", "apis", "public-api", "endpoint",
+                "screen", "page", "visible"
             )
         ),
         MODES(
-            setOf("run_mode"),
-            listOf("mode", "routine", "rejimu")
+            setOf("run_mode", "webhook"),
+            listOf("mode", "routine", "rejimu", "webhook", "http", "automation")
         )
     }
 

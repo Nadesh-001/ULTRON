@@ -96,6 +96,7 @@ fun ChatScreen(
     val inputText by viewModel.inputText.collectAsStateWithLifecycle()
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
     val currentSessionId by viewModel.currentSessionId.collectAsStateWithLifecycle()
+    val clipboardSnippet by viewModel.clipboardSnippet.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -371,6 +372,49 @@ fun ChatScreen(
                             viewModel.onNewChat()
                         }
                     )
+                }
+
+                clipboardSnippet?.let { snippet ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .background(SurfaceContainer, RoundedCornerShape(8.dp))
+                            .border(1.dp, Outline, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { viewModel.onUseClipboardSnippet() }
+                        ) {
+                            Text(
+                                text = if (snippet.isUrl) "CLIPBOARD URL DETECTED" else "CLIPBOARD SNIPPET",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = UltronRed,
+                                letterSpacing = 0.8.sp
+                            )
+                            Text(
+                                text = snippet.text.take(64).replace('\n', ' '),
+                                fontSize = 12.sp,
+                                color = OnBackground,
+                                maxLines = 1
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        QuickChip(
+                            label = "ASK",
+                            onClick = { viewModel.onUseClipboardSnippet() }
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        QuickChip(
+                            label = "✕",
+                            onClick = { viewModel.onDismissClipboardSnippet() }
+                        )
+                    }
                 }
 
                 // --- 5. Glass Command Bar ---

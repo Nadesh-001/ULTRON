@@ -57,6 +57,8 @@ object ModeSteps {
             "camera" -> "open the camera"
             "voice_recorder" -> "start the voice recorder"
             "run_mode" -> "${s("name")} mode"
+            "read_screen" -> "read the current screen"
+            "webhook" -> "trigger webhook ${s("url").orEmpty()}"
             "ilovepdf_automate" -> "iLovePDF ${s("action")}"
             "search_public_apis" -> "search public APIs for ${s("query")}"
             else -> e.tool
