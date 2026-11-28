@@ -58,3 +58,6 @@ fun HudPanel(
 
 fun Modifier.hudFrame(accent: Color = OutlineVariant): Modifier =
     this.neoRecessed(cornerRadius = 16.dp, containerColor = NeoSurfacePressed)
+
+@Composable
+fun rememberReducedMotion(): Boolean = LocalReduceMotion.current

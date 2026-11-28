@@ -43,7 +43,7 @@ fun HudTopBar(
             )
             if (status != null) {
                 StatusDot(color = status.color, live = status.live)
-                Text(text = status.label, color = OnSurfaceMuted, fontSize = 11.sp)
+                Text(text = status.text, color = OnSurfaceMuted, fontSize = 11.sp)
             }
         }
         if (actions != null) {
